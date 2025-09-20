@@ -1,117 +1,110 @@
 # ForensIQ
 
-AI-powered Speech & Debate Practice Platform
+Practice and analyze speech and debate. Record or upload audio, get targeted feedback, and track progress over time.
 
----
+## What’s here
+- Speech practice with pronunciation/prosody feedback (Azure Speech)
+- Basic debate, dashboard, and profile pages
+- Supabase auth and storage (audio saved to bucket `user-audio`)
+- Next.js App Router setup with a small set of reusable components
 
-## Overview
-ForensIQ is a modern web application that helps users master the art of speech and debate. Powered by AI, it provides real-time feedback, analytics, and a suite of tools for individuals and teams to improve their communication skills.
+## Tech stack
+- Next.js 15 (App Router), React 19, TypeScript
+- Tailwind CSS, Framer Motion
+- Supabase (Auth + Storage)
+- Azure Cognitive Services Speech SDK for pronunciation assessment
+- AssemblyAI for transcription
+- Gemini (Google Generative AI) for transcript analysis and scoring
+- OpenAI (optional) for future features
 
-- Practice speeches and debates with instant AI analysis
-- Track progress with advanced analytics
-- Collaborate in teams and manage profiles
-- Secure authentication and user management
+## Requirements
+- Node.js 18+
+- FFmpeg installed and available on PATH (used by `fluent-ffmpeg`)
 
----
-
-## Features
-
-- 🎤 **Speech Practice**: Upload or record speeches, get instant feedback
-- 🗣️ **Debate Mode**: Engage in AI-powered debates
-- 📊 **Analytics Dashboard**: Visualize your progress and improvement
-- 🏆 **Achievements & Goals**: Set targets and unlock achievements
-- 👥 **Team Collaboration**: Work with others, manage team profiles
-- 🔒 **Authentication**: Secure login with Supabase
-
----
-
-## Tech Stack
-
-- **Framework**: Next.js 15, React 19, TypeScript
-- **Styling**: TailwindCSS, Framer Motion
-- **State Management**: Zustand, React Context
-- **Backend/DB**: Supabase (auth, storage, database)
-- **AI/ML**: OpenAI, AssemblyAI (speech-to-text)
-- **Other**: JSZip, React Dropzone
-
----
-
-## Getting Started
-
-### 1. Install Dependencies
-
+Ubuntu example:
 ```bash
-npm install
-# or
-yarn install
+sudo apt update && sudo apt install -y ffmpeg
 ```
 
-### 2. Configure Environment
+## Setup
+Install dependencies:
+```bash
+npm install
+```
 
-Create a `.env.local` file with your Supabase and OpenAI credentials:
-
+Create `.env.local` with the following variables:
 ```
 NEXT_PUBLIC_SUPABASE_URL=your-supabase-url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
+
+# Azure speech (for pronunciation/prosody feedback)
+AZURE_SPEECH_KEY=your-azure-speech-key
+AZURE_SPEECH_REGION=your-azure-region
+
+# AssemblyAI (for transcription)
+ASSEMBLYAI_API_KEY=your-assemblyai-api-key
+
+# Gemini (Google Generative AI) — used in /api/transcribe
+GEMINI_API_KEY=your-gemini-api-key
+
+# Optional
 OPENAI_API_KEY=your-openai-key
 ```
 
-### Azure Speech Service Setup
-
-To enable advanced speech delivery feedback, set up Azure Speech Service:
-
-1. Create a Speech resource in the [Azure Portal](https://portal.azure.com/).
-2. Add these to your `.env.local`:
-
-```
-AZURE_SPEECH_KEY=your-azure-speech-key
-AZURE_SPEECH_REGION=your-azure-region
-```
-
-The API endpoint `/api/azure-speech-feedback` accepts POST requests with `{ audioUrl, userId, referenceText? }` and returns pronunciation and prosody feedback.
-
-### 3. Run the App
-
+Start the dev server:
 ```bash
 npm run dev
-# or
-yarn dev
+```
+Then open http://localhost:3000
+
+## API
+### POST `/api/azure-speech-feedback`
+Input (JSON):
+```json
+{ "audioUrl": "https://.../user-audio/your-file.mp3", "userId": "uuid", "referenceText": "optional" }
+```
+Notes:
+- The route will try Supabase Storage first (bucket `user-audio`) using `SUPABASE_SERVICE_ROLE_KEY`, then fall back to fetching `audioUrl` directly if public.
+- MP3 is converted to 16kHz mono WAV with FFmpeg before assessment.
+
+Response (abridged):
+```json
+{
+  "pronunciationFeedback": { "NBest": [{ "Words": [...] }], "PronunciationAssessment": { ... } },
+  "recognizedText": "...",
+  "audioUrl": "..."
+}
 ```
 
-Visit [http://localhost:3000](http://localhost:3000) to get started.
+### Other routes
+- POST `/api/transcribe`
+  - Body: `{ audioUrl: string, userId: string, type?: "speech"|"debate", topic?: string }`
+  - Flow:
+    - Transcribes `audioUrl` via AssemblyAI
+    - Analyzes the transcript with Gemini (model: `gemini-2.5-pro`) and returns structured scores plus freeform analysis text if present
+    - Uploads the transcript `.txt` to Supabase Storage (bucket `user-audio`) and returns a public URL
+    - Updates `dashboard`, `analytics`, and `profile` tables with session stats
+  - Returns (abridged):
+    ```json
+    {
+      "transcription": { ... },
+      "transcriptionUrl": "https://...",
+      "audioUrl": "...",
+      "geminiFeedback": { /* parsed JSON with scores & suggestions, or error */ },
+      "geminiAnalysisText": "optional long-form analysis"
+    }
+    ```
 
----
+## Project layout (brief)
+- `src/app` – pages, layouts, and routes (App Router)
+- `src/app/api` – API routes (Azure speech feedback, transcription)
+- `src/components` – small UI pieces (`Logo`, `FaviconLogo`, etc.)
+- `src/contexts`, `src/hooks` – local state and helpers
+- `public/` – static assets (favicons, logos)
 
-## Usage
-
-- Sign up or sign in to access all features
-- Navigate to Practice, Debate, Analytics, or Dashboard from the navbar
-- Upload or record audio for speech analysis
-- View feedback, stats, and track your improvement
-- Manage your profile and team settings
-
----
-
-## Project Structure
-
-- `src/app/` — Main app pages and routes
-- `src/components/` — Reusable UI components
-- `src/contexts/` — React context providers (e.g., Auth)
-- `src/hooks/` — Custom hooks for data and logic
-- `src/lib/` — Utility libraries (e.g., Supabase client)
-- `src/app/api/` — API routes (e.g., transcription)
-
----
-
-## Contributing
-
-1. Fork the repo
-2. Create a new branch (`git checkout -b feature/your-feature`)
-3. Commit your changes
-4. Push to your branch and open a Pull Request
-
----
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](./LICENSE) for details.
+MIT — see [LICENSE](./LICENSE).
+(not there yet lol)
