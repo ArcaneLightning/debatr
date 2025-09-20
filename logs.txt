@@ -1,0 +1,4 @@
+
+> cursor-speech@0.1.0 dev
+> next dev LICENSE README.md __pycache__ afdsafdsafj eslint.config.mjs logs.txt next-env.d.ts next.config.ts node_modules package-lock.json package.json postcss.config.js postcss.config.mjs public slow_upload.sh src supabase supabase-cli test.mp3 test2.mp3 tsconfig.json venv
+

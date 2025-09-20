@@ -1,0 +1,73 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="faviconIcon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#38bdf8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#14b8a6;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- No background, artwork fills the canvas -->
+  <g>
+    <path d="M8 16 Q8 8 16 8 L48 8 Q56 8 56 16 L56 40 Q56 48 48 48 L24 48 L12 60 L18 48 L16 48 Q8 48 8 40 Z" fill="url(#faviconIcon)" stroke="#ffffff" stroke-width="1.2"/>
+    <circle cx="20" cy="24" r="3" fill="#ffffff" opacity="0.9">
+      <animate attributeName="opacity" values="0.9;1;0.9" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="20" cy="32" r="2.5" fill="#ffffff" opacity="0.8">
+      <animate attributeName="opacity" values="0.8;1;0.8" dur="2.5s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="20" cy="40" r="3" fill="#ffffff" opacity="0.9">
+      <animate attributeName="opacity" values="0.9;1;0.9" dur="1.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="32" cy="20" r="2.5" fill="#ffffff" opacity="0.8">
+      <animate attributeName="opacity" values="0.8;1;0.8" dur="2.2s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="32" cy="32" r="3" fill="#ffffff" opacity="0.9">
+      <animate attributeName="opacity" values="0.9;1;0.9" dur="2.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="32" cy="44" r="2.5" fill="#ffffff" opacity="0.8">
+      <animate attributeName="opacity" values="0.8;1;0.8" dur="2.3s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="44" cy="28" r="3" fill="#ffffff" opacity="0.9">
+      <animate attributeName="opacity" values="0.9;1;0.9" dur="1.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="44" cy="40" r="2.5" fill="#ffffff" opacity="0.8">
+      <animate attributeName="opacity" values="0.8;1;0.8" dur="2.1s" repeatCount="indefinite"/>
+    </circle>
+    <line x1="20" y1="24" x2="32" y2="20" stroke="#ffffff" stroke-width="1.2" opacity="0.8">
+      <animate attributeName="opacity" values="0.8;0.4;0.8" dur="1.5s" repeatCount="indefinite"/>
+    </line>
+    <line x1="20" y1="24" x2="32" y2="32" stroke="#ffffff" stroke-width="1.2" opacity="0.8">
+      <animate attributeName="opacity" values="0.4;0.8;0.4" dur="1.8s" repeatCount="indefinite"/>
+    </line>
+    <line x1="20" y1="32" x2="32" y2="32" stroke="#ffffff" stroke-width="1.2" opacity="0.8">
+      <animate attributeName="opacity" values="0.8;0.4;0.8" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <line x1="20" y1="32" x2="32" y2="44" stroke="#ffffff" stroke-width="1.2" opacity="0.8">
+      <animate attributeName="opacity" values="0.4;0.8;0.4" dur="2.2s" repeatCount="indefinite"/>
+    </line>
+    <line x1="20" y1="40" x2="32" y2="44" stroke="#ffffff" stroke-width="1.2" opacity="0.8">
+      <animate attributeName="opacity" values="0.8;0.4;0.8" dur="1.7s" repeatCount="indefinite"/>
+    </line>
+    <line x1="32" y1="20" x2="44" y2="28" stroke="#ffffff" stroke-width="1.2" opacity="0.8">
+      <animate attributeName="opacity" values="0.4;0.8;0.4" dur="2.4s" repeatCount="indefinite"/>
+    </line>
+    <line x1="32" y1="32" x2="44" y2="28" stroke="#ffffff" stroke-width="1.2" opacity="0.8">
+      <animate attributeName="opacity" values="0.8;0.4;0.8" dur="1.6s" repeatCount="indefinite"/>
+    </line>
+    <line x1="32" y1="32" x2="44" y2="40" stroke="#ffffff" stroke-width="1.2" opacity="0.8">
+      <animate attributeName="opacity" values="0.4;0.8;0.4" dur="2.7s" repeatCount="indefinite"/>
+    </line>
+    <line x1="32" y1="44" x2="44" y2="40" stroke="#ffffff" stroke-width="1.2" opacity="0.8">
+      <animate attributeName="opacity" values="0.8;0.4;0.8" dur="2.0s" repeatCount="indefinite"/>
+    </line>
+    <circle r="1" fill="#00f5ff" opacity="0.8">
+      <animateMotion dur="3s" repeatCount="indefinite">
+        <path d="M20,24 L32,32 L44,28"/>
+      </animateMotion>
+    </circle>
+    <circle r="0.8" fill="#40e0d0" opacity="0.6">
+      <animateMotion dur="3.5s" repeatCount="indefinite">
+        <path d="M20,32 L32,44 L44,40"/>
+      </animateMotion>
+    </circle>
+  </g>
+</svg> 

@@ -1,0 +1,40 @@
+# Node / Next.js
+node_modules/
+.next/
+dist/
+out/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.vercel/
+
+# Python
+venv/
+.envrc
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Supabase
+supabase-cli
+supabase/.temp/
+.supabase/
+supabase/functions/**/node_modules/
+
+# OS/Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Misc
+coverage/
+build/
+tmp/
+logs/
+*.log
