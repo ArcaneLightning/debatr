@@ -32,6 +32,7 @@ export default function Navbar() {
             <li><a href="/debate" className="hover:text-cyan-400 transition">Debate</a></li>
             <li><a href="/analytics" className="hover:text-cyan-400 transition">Analytics</a></li>
             <li><a href="/profile" className="hover:text-cyan-400 transition">Profile</a></li>
+            <li><a href="/evidence" className="hover:text-cyan-400 transition">Evidence</a></li>
           </ul>
           <div className="flex items-center gap-4">
             <span className="text-sm text-gray-400 hidden md:block">
