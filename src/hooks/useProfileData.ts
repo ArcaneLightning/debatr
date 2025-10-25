@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
-import { Star, Target, Award, Clock } from 'lucide-react';
 import { useActivity } from '../contexts/ActivityContext';
 
 interface UserProfile {

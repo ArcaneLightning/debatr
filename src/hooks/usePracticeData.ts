@@ -343,7 +343,7 @@ export const usePracticeData = () => {
         stream.getTracks().forEach((track) => track.stop());
       };
       recorder.start();
-    } catch (err) {
+    } catch {
       setIsRecording(false);
       clearInterval(timerRef.current);
       alert('Could not access microphone.');
