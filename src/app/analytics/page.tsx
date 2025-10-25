@@ -169,16 +169,16 @@ export default function Analytics() {
 
               <div className="text-center mb-6">
                 <div className="text-4xl font-bold text-purple-400 mb-2">
-                  {displayPerformanceData[selectedMetric].current}
+                  {displayPerformanceData[selectedMetric as keyof typeof displayPerformanceData].current}
                 </div>
                 <div className="flex items-center justify-center space-x-2">
-                  {displayPerformanceData[selectedMetric].trend === 'up' ? (
+                  {displayPerformanceData[selectedMetric as keyof typeof displayPerformanceData].trend === 'up' ? (
                     <span className="text-green-400">↑</span>
                   ) : (
                     <span className="text-red-400">↓</span>
                   )}
-                  <span className={`text-sm ${getTrendColor(displayPerformanceData[selectedMetric].trend)}`}>
-                    {displayPerformanceData[selectedMetric].change}
+                  <span className={`text-sm ${getTrendColor(displayPerformanceData[selectedMetric as keyof typeof displayPerformanceData].trend)}`}>
+                    {displayPerformanceData[selectedMetric as keyof typeof displayPerformanceData].change}
                   </span>
                   <span className="text-sm text-gray-400">vs last period</span>
                 </div>
