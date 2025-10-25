@@ -1,343 +1,282 @@
 'use client';
-import { Mic, MessageCircle, Users, BarChart3, Trophy, Target } from 'lucide-react';
+import { Mic, MessageCircle, Users, BarChart3, Trophy, Target, Sparkles, Zap } from 'lucide-react';
 import { useForensIQData } from '../hooks/useForensIQData';
-import { motion } from 'framer-motion';
-import Logo from '../components/Logo';
-
-const CheckIcon = () => (
-  <svg className="inline w-5 h-5 mr-1 text-green-400 align-middle" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 6.293a1 1 0 00-1.414 0L9 12.586l-2.293-2.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l7-7a1 1 0 00-1.414-1.414z" clipRule="evenodd" /></svg>
-);
-
-const LightningIcon = () => (
-  <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M11.3 1.046a1 1 0 0 1 .7 1.254l-1.1 4.4h3.1a1 1 0 0 1 .8 1.6l-7 10a1 1 0 0 1-1.8-.8l1.1-4.4h-3.1a1 1 0 0 1-.8-1.6l7-10a1 1 0 0 1 1.1-.354z"/></svg>
-);
-
-const FeatureIcons = {
-  speech: <Mic className="w-7 h-7 text-blue-500 bg-blue-100 rounded-lg p-1" strokeWidth={2.2} fill="none" />,
-  debate: <MessageCircle className="w-7 h-7 text-green-500 bg-green-100 rounded-lg p-1" strokeWidth={2.2} fill="none" />,
-  team: <Users className="w-7 h-7 text-purple-500 bg-purple-100 rounded-lg p-1" strokeWidth={2.2} fill="none" />,
-  analytics: <BarChart3 className="w-7 h-7 text-orange-400 bg-orange-100 rounded-lg p-1" strokeWidth={2.2} fill="none" />,
-  achievements: <Trophy className="w-7 h-7 text-yellow-400 bg-yellow-100 rounded-lg p-1" strokeWidth={2.2} fill="none" />,
-  goals: <Target className="w-7 h-7 text-pink-400 bg-pink-100 rounded-lg p-1" strokeWidth={2.2} fill="none" />,
-};
 
 export default function Home() {
   const {
     stats,
-    selectedFeature,
-    pricingPlans,
-    testimonials,
-    features,
-    setSelectedFeature,
-    getStatsFormatted,
-    getSelectedFeature
+    getStatsFormatted
   } = useForensIQData();
 
   const formattedStats = getStatsFormatted();
-  const selectedFeatureData = getSelectedFeature();
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.7 }}
-      className="min-h-screen bg-black text-white font-sans scroll-smooth"
-    >
+    <div className="min-h-screen bg-black text-white">
       {/* Hero Section */}
-      <motion.section
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7 }}
-        className="flex flex-col items-center justify-center px-4 py-24 text-center max-w-4xl mx-auto"
-      >
-        <div className="mb-4">
-          <span className="inline-flex items-center gap-2 bg-gradient-to-r from-cyan-600 to-green-600 text-xs font-semibold px-3 py-1 rounded-full mb-4 uppercase tracking-wider text-white/80 transition-colors duration-200 hover:bg-cyan-400/80 hover:text-black cursor-pointer">
-            <LightningIcon />
-            AI-Powered Speech & Debate Platform
-          </span>
+      <section className="relative px-6 py-20 md:py-32 overflow-hidden">
+        {/* Background gradient */}
+        <div className="absolute inset-0 bg-gradient-to-br from-cyan-900/20 via-black to-green-900/20 pointer-events-none" />
+        
+        <div className="relative max-w-6xl mx-auto">
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 mb-6 text-xs font-medium bg-cyan-500/10 border border-cyan-500/20 rounded-full text-cyan-300">
+              <Sparkles className="w-3.5 h-3.5" />
+              AI-Powered Platform
         </div>
-        <h1 className="text-4xl md:text-6xl font-extrabold mb-6">
-          Master the Art of <span className="text-cyan-400">Speech & Debate</span>
+            
+            <h1 className="text-5xl md:text-7xl font-bold leading-tight mb-6">
+              Practice Speech.<br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-green-400">Win Debates.</span>
         </h1>
-        <p className="text-lg md:text-xl text-white/80 mb-8 max-w-2xl mx-auto">
-          Transform your communication skills with AI-powered coaching. Practice speeches, engage in debates, and track your progress with advanced analytics designed for real improvement.
-        </p>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
-          <a href="/signup" className="group relative overflow-hidden bg-gradient-to-r from-cyan-400 to-green-400 text-black font-bold px-8 py-3 rounded-full shadow hover:scale-110 transition-transform duration-200 text-lg">
-            <span className="relative z-10">Start Free Trial</span>
-            <span className="shimmer absolute inset-0"></span>
-          </a>
-          <a href="#" className="bg-white/10 border border-white/20 text-white font-bold px-8 py-3 rounded-full shadow hover:bg-white/20 transition text-lg flex items-center justify-center gap-2">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M14.752 11.168l-5.197-3.028A1 1 0 008 9.028v5.944a1 1 0 001.555.832l5.197-3.028a1 1 0 000-1.664z" /></svg>
-            Watch Demo
-          </a>
+            
+            <p className="text-xl text-gray-400 mb-10 max-w-2xl">
+              Real-time AI feedback on your speaking. Track improvement. Build confidence. 
+              Whether you're preparing for a tournament or a presentation, we've got you covered.
+            </p>
+            
+            <div className="flex flex-wrap gap-4 mb-8">
+              <a href="/signup" className="inline-flex items-center gap-2 px-6 py-3 bg-cyan-500 hover:bg-cyan-400 text-black font-semibold rounded-lg transition-colors">
+                Get Started
+                <Zap className="w-4 h-4" />
+              </a>
+              <button 
+                onClick={() => {
+                  const element = document.getElementById('features');
+                  if (element) {
+                    const offset = 80; // Offset from top in pixels
+                    const elementPosition = element.getBoundingClientRect().top;
+                    const offsetPosition = elementPosition + window.pageYOffset - offset;
+
+                    window.scrollTo({
+                      top: offsetPosition,
+                      behavior: 'smooth'
+                    });
+                  }
+                }}
+                className="inline-flex items-center gap-2 px-6 py-3 border border-gray-700 hover:border-gray-600 text-white rounded-lg transition-colors"
+              >
+                See Features
+              </button>
+            </div>
+            
+            <div className="flex items-center gap-6 text-sm text-gray-500">
+              <span>Free to use</span>
+              <span>•</span>
+              <span>No setup required</span>
+              <span>•</span>
+              <span>Works instantly</span>
+            </div>
         </div>
-        <div className="flex flex-wrap gap-4 justify-center text-sm text-green-400 font-medium">
-          <span className="flex items-center gap-1"><svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>No credit card required</span>
-          <span className="flex items-center gap-1"><svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>Free forever plan</span>
-          <span className="flex items-center gap-1"><svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>Cancel anytime</span>
         </div>
-      </motion.section>
+      </section>
 
       {/* Stats Section */}
-      <motion.section
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.7, delay: 0.2 }}
-        className="max-w-5xl mx-auto px-4 py-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 text-center"
-      >
-        {[
-          {
-            value: formattedStats.practiceSessions + '+',
-            label: 'Practice Sessions',
-            growth: stats.practiceSessionsGrowth,
-          },
-          {
-            value: formattedStats.activeUsers + '+',
-            label: 'Active Users',
-            growth: stats.activeUsersGrowth,
-          },
-          {
-            value: formattedStats.topicsAvailable + '+',
-            label: 'Topics Available',
-            growth: stats.topicsGrowth,
-          },
-          {
-            value: formattedStats.averageImprovement,
-            label: 'Average Improvement',
-            growth: stats.improvementGrowth,
-          },
-        ].map((item, i) => (
-          <motion.div
-            key={item.label}
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.5, delay: 0.2 + i * 0.1 }}
-          >
-            <div className="text-3xl font-extrabold text-cyan-400 mb-1">{item.value}</div>
-            <div className="font-bold">{item.label}</div>
-            <div className="text-green-400 text-xs mt-1">{item.growth}</div>
-          </motion.div>
-        ))}
-      </motion.section>
+      <section className="px-6 py-16 border-y border-gray-800">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div>
+              <div className="text-4xl font-bold text-white mb-2">{formattedStats.practiceSessions}+</div>
+              <div className="text-gray-500 text-sm">Practice Sessions</div>
+            </div>
+            <div>
+              <div className="text-4xl font-bold text-white mb-2">{formattedStats.activeUsers}+</div>
+              <div className="text-gray-500 text-sm">Active Users</div>
+            </div>
+            <div>
+              <div className="text-4xl font-bold text-white mb-2">{formattedStats.topicsAvailable}+</div>
+              <div className="text-gray-500 text-sm">Practice Topics</div>
+            </div>
+            <div>
+              <div className="text-4xl font-bold text-white mb-2">{formattedStats.averageImprovement}</div>
+              <div className="text-gray-500 text-sm">Avg Improvement</div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Features Section */}
-      <motion.section
-        id="features"
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.7, delay: 0.2 }}
-        className="max-w-6xl mx-auto px-4 py-16"
-      >
-        <div className="text-center mb-12">
-          <span className="inline-block bg-gradient-to-r from-cyan-600 to-green-600 text-xs font-semibold px-3 py-1 rounded-full mb-4 uppercase tracking-wider text-white/80 transition-colors duration-200 hover:bg-cyan-400/80 hover:text-black cursor-pointer">Features</span>
-          <h2 className="text-3xl md:text-4xl font-extrabold mb-4">Everything You Need to Excel</h2>
-          <p className="text-lg text-white/80 max-w-2xl mx-auto">From AI-powered speech analysis to team collaboration, ForensIQ provides comprehensive tools to improve your communication skills.</p>
-        </div>
-        <div className="flex flex-col md:flex-row gap-8">
-          {/* Left: Feature Tiles */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 flex-1">
-            {features.map((f, i) => (
-              <motion.div
-                key={f.key}
-                onMouseEnter={() => setSelectedFeature(f.key)}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.5, delay: 0.2 + i * 0.1 }}
-                className={`cursor-pointer bg-white/5 rounded-2xl p-6 border transition-all duration-200 flex flex-col gap-2 ${selectedFeature === f.key ? 'border-cyan-400 shadow-lg scale-105' : 'border-white/10 hover:border-cyan-400 hover:scale-105'}`}
-              >
-                <div className={`${f.color} text-2xl mb-2`}>{FeatureIcons[f.key as keyof typeof FeatureIcons]}</div>
-                <div className="font-bold text-lg mb-1">{f.title}</div>
-                <div className="text-white/80 text-sm mb-2">{f.desc}</div>
-                <ul className="text-green-400 text-xs space-y-1">
-                  {f.benefits.map((b) => (
-                    <li key={b}><CheckIcon />{b}</li>
-                  ))}
-                </ul>
-              </motion.div>
-            ))}
+      <section id="features" className="px-6 py-20">
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">
+              Built for serious speakers
+            </h2>
+            <p className="text-xl text-gray-400 max-w-2xl">
+              Everything you need to practice, analyze, and improve your speaking skills.
+            </p>
           </div>
-          {/* Right: Feature Detail */}
-          <motion.div
-            className="flex-1 flex items-center justify-center"
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.7, delay: 0.4 }}
-          >
-            {selectedFeatureData && (
-              <div className="bg-white/5 rounded-2xl p-8 border-2 border-cyan-400 shadow-xl max-w-md w-full">
-                <div className="flex items-center gap-3 mb-4">
-                  <span className={`${selectedFeatureData.color} text-3xl`}>{FeatureIcons[selectedFeatureData.key as keyof typeof FeatureIcons]}</span>
-                  <span className="font-bold text-xl">{selectedFeatureData.title}</span>
-                </div>
-                <div className="text-white/90 mb-4">{selectedFeatureData.desc}</div>
-                <div className="font-bold mb-2 text-white/80">Key Benefits:</div>
-                <ul className="text-green-400 text-sm space-y-1">
-                  {selectedFeatureData.benefits.map((b) => (
-                    <li key={b}><CheckIcon />{b}</li>
-                  ))}
-                </ul>
+          
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="border border-gray-800 rounded-xl p-6 hover:border-gray-700 transition-colors">
+              <Mic className="w-8 h-8 text-cyan-400 mb-4" />
+              <h3 className="text-xl font-bold mb-2">AI Speech Analysis</h3>
+              <p className="text-gray-400 mb-4">
+                Get instant feedback on pronunciation, pacing, filler words, and delivery using Azure Speech AI.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <span className="text-xs px-2 py-1 bg-gray-800 rounded">Pronunciation</span>
+                <span className="text-xs px-2 py-1 bg-gray-800 rounded">Pacing</span>
+                <span className="text-xs px-2 py-1 bg-gray-800 rounded">Fluency</span>
               </div>
-            )}
-          </motion.div>
+            </div>
+            
+            <div className="border border-gray-800 rounded-xl p-6 hover:border-gray-700 transition-colors">
+              <MessageCircle className="w-8 h-8 text-green-400 mb-4" />
+              <h3 className="text-xl font-bold mb-2">Debate Practice</h3>
+              <p className="text-gray-400 mb-4">
+                Practice against AI opponents or join live debate rooms. Perfect for tournament prep.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <span className="text-xs px-2 py-1 bg-gray-800 rounded">AI Opponents</span>
+                <span className="text-xs px-2 py-1 bg-gray-800 rounded">Live Rooms</span>
+                <span className="text-xs px-2 py-1 bg-gray-800 rounded">Scoring</span>
+              </div>
+            </div>
+            
+            <div className="border border-gray-800 rounded-xl p-6 hover:border-gray-700 transition-colors">
+              <BarChart3 className="w-8 h-8 text-orange-400 mb-4" />
+              <h3 className="text-xl font-bold mb-2">Progress Analytics</h3>
+              <p className="text-gray-400 mb-4">
+                Track your improvement over time with detailed metrics and performance insights.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <span className="text-xs px-2 py-1 bg-gray-800 rounded">Charts</span>
+                <span className="text-xs px-2 py-1 bg-gray-800 rounded">History</span>
+                <span className="text-xs px-2 py-1 bg-gray-800 rounded">Goals</span>
+              </div>
+            </div>
+            
+            <div className="border border-gray-800 rounded-xl p-6 hover:border-gray-700 transition-colors">
+              <svg className="w-8 h-8 text-blue-400 mb-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <h3 className="text-xl font-bold mb-2">Evidence Cards</h3>
+              <p className="text-gray-400 mb-4">
+                Build and organize your debate evidence. Create cards, cite sources, and access them instantly during practice.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <span className="text-xs px-2 py-1 bg-gray-800 rounded">Citations</span>
+                <span className="text-xs px-2 py-1 bg-gray-800 rounded">Organization</span>
+                <span className="text-xs px-2 py-1 bg-gray-800 rounded">Quick Access</span>
+              </div>
+            </div>
+            
+            <div className="border border-gray-800 rounded-xl p-6 hover:border-gray-700 transition-colors">
+              <Users className="w-8 h-8 text-purple-400 mb-4" />
+              <h3 className="text-xl font-bold mb-2">Team Features</h3>
+              <p className="text-gray-400 mb-4">
+                Practice with peers, share feedback, and grow together in a collaborative environment.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <span className="text-xs px-2 py-1 bg-gray-800 rounded">Collaboration</span>
+                <span className="text-xs px-2 py-1 bg-gray-800 rounded">Feedback</span>
+                <span className="text-xs px-2 py-1 bg-gray-800 rounded">Groups</span>
+              </div>
+                </div>
+            
+            <div className="border border-gray-800 rounded-xl p-6 hover:border-gray-700 transition-colors">
+              <Target className="w-8 h-8 text-pink-400 mb-4" />
+              <h3 className="text-xl font-bold mb-2">Custom Goals</h3>
+              <p className="text-gray-400 mb-4">
+                Set personalized practice targets and track your consistency with smart reminders.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <span className="text-xs px-2 py-1 bg-gray-800 rounded">Weekly Goals</span>
+                <span className="text-xs px-2 py-1 bg-gray-800 rounded">Reminders</span>
+                <span className="text-xs px-2 py-1 bg-gray-800 rounded">Streaks</span>
+              </div>
+            </div>
+          </div>
         </div>
-      </motion.section>
+      </section>
 
       {/* How It Works Section */}
-      <motion.section
-        id="how-it-works"
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.7, delay: 0.2 }}
-        className="max-w-5xl mx-auto px-4 py-16"
-      >
-        <div className="text-center mb-12">
-          <span className="inline-block bg-gradient-to-r from-cyan-600 to-green-600 text-xs font-semibold px-3 py-1 rounded-full mb-4 uppercase tracking-wider text-white/80 transition-colors duration-200 hover:bg-cyan-400/80 hover:text-black cursor-pointer">How It Works</span>
-          <h2 className="text-3xl md:text-4xl font-extrabold mb-4">How It Works</h2>
-          <p className="text-lg text-white/80 max-w-2xl mx-auto">Get started in minutes with our simple three-step process</p>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-          {[0, 1, 2].map((i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.5, delay: 0.2 + i * 0.1 }}
-              className="flex flex-col items-center"
-            >
-              {i === 0 && (
-                <>
-                  <div className="w-12 h-12 rounded-full bg-cyan-900 flex items-center justify-center text-2xl font-bold mb-2">1</div>
-                  <div className="font-bold mb-1">Sign Up & Choose</div>
-                  <div className="text-white/80 text-sm">Create your account and select from our library of practice topics or create your own.</div>
-                </>
-              )}
-              {i === 1 && (
-                <>
-                  <div className="w-12 h-12 rounded-full bg-green-900 flex items-center justify-center text-2xl font-bold mb-2">2</div>
-                  <div className="font-bold mb-1">Practice & Record</div>
-                  <div className="text-white/80 text-sm">Record your speech or engage in a debate with our AI opponent. Get real-time feedback.</div>
-                </>
-              )}
-              {i === 2 && (
-                <>
-                  <div className="w-12 h-12 rounded-full bg-purple-900 flex items-center justify-center text-2xl font-bold mb-2">3</div>
-                  <div className="font-bold mb-1">Improve & Track</div>
-                  <div className="text-white/80 text-sm">Review detailed analytics, track your progress, and celebrate achievements as you improve.</div>
-                </>
-              )}
-            </motion.div>
-          ))}
-        </div>
-      </motion.section>
-
-      {/* Testimonials Section */}
-      <motion.section
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.7, delay: 0.2 }}
-        className="max-w-5xl mx-auto px-4 py-16"
-      >
-        <div className="text-center mb-12">
-          <span className="inline-block bg-gradient-to-r from-green-600 to-cyan-600 text-xs font-semibold px-3 py-1 rounded-full mb-4 uppercase tracking-wider text-white/80 transition-colors duration-200 hover:bg-cyan-400/80 hover:text-black cursor-pointer">Testimonials</span>
-          <h2 className="text-3xl md:text-4xl font-extrabold mb-4">Loved by Speakers Worldwide</h2>
-          <p className="text-lg text-white/80 max-w-2xl mx-auto">See how ForensIQ is helping people improve their communication skills and achieve their goals.</p>
-        </div>
-        <div className="grid md:grid-cols-3 gap-8">
-          {testimonials.map((testimonial, i) => (
-            <motion.div
-              key={testimonial.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.5, delay: 0.2 + i * 0.1 }}
-              className="bg-white/5 rounded-2xl p-6 border border-white/10 flex flex-col gap-2"
-            >
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-yellow-300 text-xl">{'★'.repeat(testimonial.rating)}</span>
+      <section className="px-6 py-20 bg-gradient-to-b from-black to-gray-900">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold mb-12">How it works</h2>
+          
+          <div className="space-y-8">
+            <div className="flex gap-6 items-start">
+              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-cyan-500/20 flex items-center justify-center text-cyan-400 font-bold">
+                1
               </div>
-              <div className="text-white/90 italic mb-2">"{testimonial.text}"</div>
-              <div className="flex items-center gap-2 mt-2">
-                <span className={`${testimonial.author.avatarColor} text-white rounded-full w-8 h-8 flex items-center justify-center font-bold`}>{testimonial.author.initials}</span>
+              <div>
+                <h3 className="text-xl font-semibold mb-2">Pick a topic</h3>
+                <p className="text-gray-400">
+                  Choose from 200+ practice topics or create your own. From persuasive speeches to policy debates.
+                </p>
+        </div>
+        </div>
+            
+            <div className="flex gap-6 items-start">
+              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-cyan-500/20 flex items-center justify-center text-cyan-400 font-bold">
+                2
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold mb-2">Record or speak</h3>
+                <p className="text-gray-400">
+                  Record your speech or engage in a live debate. Our AI listens and analyzes in real-time.
+                </p>
+              </div>
+        </div>
+            
+            <div className="flex gap-6 items-start">
+              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-cyan-500/20 flex items-center justify-center text-cyan-400 font-bold">
+                3
+              </div>
                 <div>
-                  <div className="font-bold text-sm">{testimonial.author.name}</div>
-                  <div className="text-xs text-white/60">{testimonial.author.role}</div>
-                </div>
+                <h3 className="text-xl font-semibold mb-2">Get feedback & improve</h3>
+                <p className="text-gray-400">
+                  Receive detailed analysis on pronunciation, pacing, content, and more. Track your progress over time.
+                </p>
               </div>
-            </motion.div>
-          ))}
+            </div>
+          </div>
         </div>
-      </motion.section>
+      </section>
 
-      {/* Pricing Section */}
-      <motion.section
-        id="pricing"
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.7, delay: 0.2 }}
-        className="max-w-5xl mx-auto px-4 py-16"
-      >
-        <div className="text-center mb-12">
-          <span className="inline-block bg-gradient-to-r from-cyan-600 to-green-600 text-xs font-semibold px-3 py-1 rounded-full mb-4 uppercase tracking-wider text-white/80 transition-colors duration-200 hover:bg-cyan-400/80 hover:text-black cursor-pointer">Pricing</span>
-          <h2 className="text-3xl md:text-4xl font-extrabold mb-4">Choose Your Plan</h2>
-          <p className="text-lg text-white/80 max-w-2xl mx-auto">Start free and upgrade as you grow. All plans include our core features.</p>
+      {/* Additional Features */}
+      <section className="px-6 py-20">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid md:grid-cols-3 gap-6 mb-8">
+            <div className="border border-gray-800 rounded-lg p-5">
+              <Trophy className="w-6 h-6 text-yellow-400 mb-3" />
+              <h3 className="font-semibold mb-2">Track achievements</h3>
+              <p className="text-sm text-gray-400">Earn badges and celebrate milestones as you improve</p>
+            </div>
+            <div className="border border-gray-800 rounded-lg p-5">
+              <Target className="w-6 h-6 text-pink-400 mb-3" />
+              <h3 className="font-semibold mb-2">Set goals</h3>
+              <p className="text-sm text-gray-400">Create custom practice targets and stay consistent</p>
+            </div>
+            <div className="border border-gray-800 rounded-lg p-5">
+              <Sparkles className="w-6 h-6 text-cyan-400 mb-3" />
+              <h3 className="font-semibold mb-2">AI-powered insights</h3>
+              <p className="text-sm text-gray-400">Get smart recommendations based on your performance</p>
         </div>
-        <div className="grid md:grid-cols-3 gap-8">
-          {pricingPlans.map((plan, i) => (
-            <motion.div
-              key={plan.name}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.5, delay: 0.2 + i * 0.1 }}
-              className={`${plan.isPopular ? 'bg-white/10 border-2 border-cyan-400 scale-105 shadow-lg' : 'bg-white/5 border border-white/10'} rounded-2xl p-8 flex flex-col gap-4 items-center`}
-            >
-              <div className="font-bold text-xl mb-2">
-                {plan.name} 
-                {plan.isPopular && <span className="bg-cyan-400 text-black text-xs font-semibold px-2 py-1 rounded-full ml-2">Most Popular</span>}
               </div>
-              <div className="text-3xl font-extrabold text-cyan-400 mb-2">${plan.price} <span className="text-base font-normal">{plan.period}</span></div>
-              <ul className="text-white/80 text-sm space-y-1">
-                {plan.features.map((feature) => (
-                  <li key={feature}><CheckIcon />{feature}</li>
-                ))}
-              </ul>
-              <a href="/signup" className={`group ${plan.isPopular ? 'bg-gradient-to-r from-cyan-400 to-green-400' : 'bg-gradient-to-r from-cyan-600 to-green-600'} text-black font-bold px-5 py-2 rounded-full shadow hover:scale-105 transition overflow-hidden relative`}>
-                <span className="relative z-10">{plan.ctaText}</span>
-                <span className="shimmer absolute inset-0"></span>
-              </a>
-            </motion.div>
-          ))}
         </div>
-      </motion.section>
+      </section>
 
       {/* CTA Section */}
-      <motion.section
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.7, delay: 0.2 }}
-        className="w-full bg-gradient-to-r from-cyan-700 to-green-700 py-16 text-center mt-12"
-      >
-        <h2 className="text-3xl md:text-4xl font-extrabold mb-4">Ready to Transform Your Speaking Skills?</h2>
-        <p className="text-lg text-white/80 max-w-2xl mx-auto mb-8">Join thousands of students, professionals, and public speakers who are already improving with ForensIQ.</p>
+      <section className="px-6 py-24 bg-gradient-to-br from-cyan-900/20 to-green-900/20">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-4xl md:text-5xl font-bold mb-6">
+            Start practicing today
+          </h2>
+          <p className="text-xl text-gray-400 mb-10">
+            Join thousands of speakers improving their skills with ForensIQ
+          </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <a href="/signup" className="group bg-white text-black font-bold px-8 py-3 rounded-full shadow hover:scale-105 transition overflow-hidden relative">
-            <span className="relative z-10">Start Your Free Trial</span>
-            <span className="shimmer absolute inset-0"></span>
-          </a>
-          <a href="/signin" className="bg-black/20 border border-white/20 text-white font-bold px-8 py-3 rounded-full shadow hover:bg-white/10 transition text-lg">Sign In</a>
+            <a href="/signup" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-cyan-500 hover:bg-cyan-400 text-black font-semibold rounded-lg transition-colors">
+              Get Started Free
+            </a>
+            <a href="/signin" className="inline-flex items-center justify-center gap-2 px-8 py-4 border border-gray-700 hover:border-gray-600 text-white rounded-lg transition-colors">
+              Sign In
+            </a>
+          </div>
         </div>
-      </motion.section>
-    </motion.div>
+      </section>
+    </div>
   );
 }
