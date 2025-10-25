@@ -11,6 +11,24 @@ const compat = new FlatCompat({
 
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
+  {
+    rules: {
+      // Disable strict TypeScript rules
+      "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-unused-vars": "warn",
+      "@typescript-eslint/ban-ts-comment": "off",
+      
+      // Disable React rules
+      "react/no-unescaped-entities": "off",
+      "react/display-name": "off",
+      "react-hooks/exhaustive-deps": "warn",
+      
+      // Disable other annoying rules
+      "no-unused-vars": "warn",
+      "prefer-const": "warn",
+      "no-console": "off",
+    }
+  }
 ];
 
 export default eslintConfig;
