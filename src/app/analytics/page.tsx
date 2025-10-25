@@ -177,7 +177,7 @@ export default function Analytics() {
                   ) : (
                     <span className="text-red-400">↓</span>
                   )}
-                  <span className={`text-sm ${getTrendColor(displayPerformanceData[selectedMetric as keyof typeof displayPerformanceData].trend)}`}>
+                  <span className={`text-sm ${getTrendColor(displayPerformanceData[selectedMetric as keyof typeof displayPerformanceData].trend as 'up' | 'down')}`}>
                     {displayPerformanceData[selectedMetric as keyof typeof displayPerformanceData].change}
                   </span>
                   <span className="text-sm text-gray-400">vs last period</span>

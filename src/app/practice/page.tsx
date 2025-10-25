@@ -1073,7 +1073,7 @@ export default function Practice() {
                               setDeletingId(record.id);
                               try {
                                 await deletePracticeRecord(record.id);
-                              } catch (err) {
+                              } catch {
                                 setDeleteError('Failed to delete record.');
                               }
                               setDeletingId(null);
