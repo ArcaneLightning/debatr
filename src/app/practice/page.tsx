@@ -41,15 +41,10 @@ export default function Practice() {
     audioRef,
     timerRef,
     practiceModes,
-    sampleTopics,
-    selectedTopic,
-    setSelectedTopic,
     uploadedAudio,
     setUploadedAudio,
     customTopic,
     setCustomTopic,
-    showCustomTopicInput,
-    setShowCustomTopicInput,
     fileInputRef,
     handleFileUpload,
     removeUploadedAudio,
@@ -71,6 +66,34 @@ export default function Practice() {
     practiceError,
     deletePracticeRecord,
     createPracticeRecord,
+    // LD fields
+    ldSide,
+    setLdSide,
+    ldValue,
+    setLdValue,
+    ldCriterion,
+    setLdCriterion,
+    ldCaseStructure,
+    setLdCaseStructure,
+    ldRoundType,
+    setLdRoundType,
+    ldOpponentCase,
+    setLdOpponentCase,
+    ldJudgeParadigm,
+    setLdJudgeParadigm,
+    // PF fields
+    pfSide,
+    setPfSide,
+    pfSpeechType,
+    setPfSpeechType,
+    pfRoundFlow,
+    setPfRoundFlow,
+    pfResolutionVersion,
+    setPfResolutionVersion,
+    pfJudgeType,
+    setPfJudgeType,
+    pfPartnerRoles,
+    setPfPartnerRoles,
   } = usePracticeData();
 
   const { user } = useAuth();
@@ -511,43 +534,169 @@ export default function Practice() {
 
                   {/* Topic Selection */}
                   <div className="mb-8">
-                    <h2 className="text-xl font-semibold mb-4">Practice Topic</h2>
-                    
-                    {/* Custom Topic Toggle */}
-                    <div className="mb-4">
-                      <button
-                        onClick={() => setShowCustomTopicInput(!showCustomTopicInput)}
-                        className="text-blue-400 hover:text-blue-300 text-sm flex items-center space-x-2"
-                      >
-                        <span>{showCustomTopicInput ? 'Use Sample Topics' : 'Add Custom Topic'}</span>
-                      </button>
+                    <h2 className="text-xl font-semibold mb-4">Your Topic</h2>
+                    <input
+                      type="text"
+                      value={customTopic}
+                      onChange={(e) => setCustomTopic(e.target.value)}
+                      placeholder="Enter your topic or resolution..."
+                      className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                    />
+                    <div className="text-sm text-gray-400 mt-2">
+                      {currentMode === 'lincoln-douglas' && 'Enter a value resolution (e.g., "Resolved: Justice ought to be valued above order")'}
+                      {currentMode === 'public-forum' && 'Enter a policy topic (e.g., "The US should significantly increase infrastructure spending")'}
+                      {currentMode === 'general-speech' && 'Enter any topic you want to speak about'}
+                      {currentMode === 'general-debate' && 'Enter a debate topic or question'}
                     </div>
+                  </div>
 
-                    {showCustomTopicInput ? (
-                      <div className="space-y-3">
-                        <input
-                          type="text"
-                          value={customTopic}
-                          onChange={(e) => setCustomTopic(e.target.value)}
-                          placeholder="Enter your custom topic..."
-                          className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500"
-                        />
-                        <div className="text-sm text-gray-400">
-                          Enter a topic you'd like to practice speaking about
+                  {/* LD-Specific Fields */}
+                  {currentMode === 'lincoln-douglas' && (
+                    <div className="mb-8 bg-gray-800/30 rounded-lg p-6 border border-gray-700">
+                      <h2 className="text-xl font-semibold mb-4">Lincoln Douglas Details</h2>
+                      <div className="space-y-4">
+                        <div>
+                          <label className="block text-sm font-medium mb-2">Side</label>
+                          <select
+                            value={ldSide}
+                            onChange={(e) => setLdSide(e.target.value as 'affirmative' | 'negative')}
+                            className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white"
+                          >
+                            <option value="affirmative">Affirmative</option>
+                            <option value="negative">Negative</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-2">Value</label>
+                          <input
+                            type="text"
+                            value={ldValue}
+                            onChange={(e) => setLdValue(e.target.value)}
+                            placeholder="e.g., Justice, Morality, Welfare"
+                            className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-2">Value Criterion (optional)</label>
+                          <input
+                            type="text"
+                            value={ldCriterion}
+                            onChange={(e) => setLdCriterion(e.target.value)}
+                            placeholder="e.g., Individual worth, Deontological ethics"
+                            className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-2">Case Structure</label>
+                          <textarea
+                            value={ldCaseStructure}
+                            onChange={(e) => setLdCaseStructure(e.target.value)}
+                            placeholder="Clarify which portions are: Intro, Definitions, Framework, Contention(s), Rebuttal, Voters"
+                            className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 min-h-[80px]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-2">Round Type & Speech Segment</label>
+                          <input
+                            type="text"
+                            value={ldRoundType}
+                            onChange={(e) => setLdRoundType(e.target.value)}
+                            placeholder="e.g., Affirmative Constructive, NC, 1AR"
+                            className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-2">Opponent Case (optional)</label>
+                          <textarea
+                            value={ldOpponentCase}
+                            onChange={(e) => setLdOpponentCase(e.target.value)}
+                            placeholder="Describe opponent's case for clash and refutation scoring"
+                            className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 min-h-[80px]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-2">Judge Paradigm (optional)</label>
+                          <input
+                            type="text"
+                            value={ldJudgeParadigm}
+                            onChange={(e) => setLdJudgeParadigm(e.target.value)}
+                            placeholder="e.g., Policy-maker, Tabula Rasa, Games Player, Stock Issues"
+                            className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
+                          />
                         </div>
                       </div>
-                    ) : (
-                      <select
-                        value={selectedTopic}
-                        onChange={(e) => setSelectedTopic(e.target.value)}
-                        className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500"
-                      >
-                        {sampleTopics.map((topic) => (
-                          <option key={topic} value={topic}>{topic}</option>
-                        ))}
-                      </select>
-                    )}
-                  </div>
+                    </div>
+                  )}
+
+                  {/* PF-Specific Fields */}
+                  {currentMode === 'public-forum' && (
+                    <div className="mb-8 bg-gray-800/30 rounded-lg p-6 border border-gray-700">
+                      <h2 className="text-xl font-semibold mb-4">Public Forum Details</h2>
+                      <div className="space-y-4">
+                        <div>
+                          <label className="block text-sm font-medium mb-2">Side</label>
+                          <select
+                            value={pfSide}
+                            onChange={(e) => setPfSide(e.target.value as 'pro' | 'con')}
+                            className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white"
+                          >
+                            <option value="pro">Pro</option>
+                            <option value="con">Con</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-2">Speech Type</label>
+                          <input
+                            type="text"
+                            value={pfSpeechType}
+                            onChange={(e) => setPfSpeechType(e.target.value)}
+                            placeholder="e.g., Constructive, Rebuttal, Summary, Final Focus"
+                            className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-2">Current Round Flow</label>
+                          <textarea
+                            value={pfRoundFlow}
+                            onChange={(e) => setPfRoundFlow(e.target.value)}
+                            placeholder="Describe opponent claims to respond to"
+                            className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 min-h-[80px]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-2">Resolution Version</label>
+                          <input
+                            type="text"
+                            value={pfResolutionVersion}
+                            onChange={(e) => setPfResolutionVersion(e.target.value)}
+                            placeholder="Exact wording & month (e.g., Nov/Dec 2024)"
+                            className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-2">Judge Type</label>
+                          <select
+                            value={pfJudgeType}
+                            onChange={(e) => setPfJudgeType(e.target.value)}
+                            className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white"
+                          >
+                            <option value="">Select judge type</option>
+                            <option value="lay">Lay</option>
+                            <option value="flow">Flow</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-2">Speaking Partner Roles (optional)</label>
+                          <textarea
+                            value={pfPartnerRoles}
+                            onChange={(e) => setPfPartnerRoles(e.target.value)}
+                            placeholder="Which parts belong to Speaker 1 vs Speaker 2"
+                            className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 min-h-[80px]"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Total hours duplicated display removed - shown in header */}
                   {/* Audio Upload Section */}
@@ -818,7 +967,7 @@ export default function Practice() {
                       <span className="font-semibold text-gray-200 block mb-2">Suggestions for Improvement</span>
                       <ul className="space-y-2">
                         {feedback?.suggestions && feedback.suggestions.map((suggestion, index) => {
-                          const text = typeof suggestion === 'object' && suggestion !== null ? suggestion.suggestion : suggestion;
+                          const text = typeof suggestion === 'object' && suggestion !== null ? suggestion.suggestion : String(suggestion);
                           return (
                             <li key={index} className="flex items-start space-x-2">
                               <div className="w-2 h-2 bg-blue-400 rounded-full mt-2 flex-shrink-0"></div>
