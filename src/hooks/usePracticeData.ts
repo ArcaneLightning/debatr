@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
-import { Mic, MicOff, Play, Pause, RotateCcw, Download, Volume2, Target, Clock, Star, MessageSquare, BarChart3, Upload, X } from 'lucide-react';
+import { Mic, MicOff, Play, Pause, RotateCcw, Download, Volume2, Scale, Users, MessageSquare, Gavel, Upload, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { useActivity } from '../contexts/ActivityContext';
@@ -58,7 +58,7 @@ export const getAzureSpeechFeedback = async (audioUrl: string, userId: string, r
 export const usePracticeData = () => {
   const [isRecording, setIsRecording] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [currentMode, setCurrentMode] = useState('persuasive');
+  const [currentMode, setCurrentMode] = useState('lincoln-douglas');
   const [practiceTime, setPracticeTime] = useState(0);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -72,27 +72,35 @@ export const usePracticeData = () => {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [geminiAnalysisText, setGeminiAnalysisText] = useState<string | null>(null);
 
+  // LD-specific fields
+  const [ldSide, setLdSide] = useState<'affirmative' | 'negative'>('affirmative');
+  const [ldValue, setLdValue] = useState('');
+  const [ldCriterion, setLdCriterion] = useState('');
+  const [ldCaseStructure, setLdCaseStructure] = useState('');
+  const [ldRoundType, setLdRoundType] = useState('');
+  const [ldOpponentCase, setLdOpponentCase] = useState('');
+  const [ldJudgeParadigm, setLdJudgeParadigm] = useState('');
+
+  // PF-specific fields
+  const [pfSide, setPfSide] = useState<'pro' | 'con'>('pro');
+  const [pfSpeechType, setPfSpeechType] = useState('');
+  const [pfRoundFlow, setPfRoundFlow] = useState('');
+  const [pfResolutionVersion, setPfResolutionVersion] = useState('');
+  const [pfJudgeType, setPfJudgeType] = useState('');
+  const [pfPartnerRoles, setPfPartnerRoles] = useState('');
+
   const audioRef = useRef(null);
   const timerRef = useRef<any>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const practiceModes: PracticeMode[] = [
-    { id: 'persuasive', name: 'Persuasive Speech', duration: 5, icon: Target },
-    { id: 'impromptu', name: 'Impromptu Speech', duration: 3, icon: Clock },
-    { id: 'informative', name: 'Informative Speech', duration: 7, icon: MessageSquare },
-    { id: 'debate', name: 'Debate Practice', duration: 10, icon: BarChart3 }
+    { id: 'lincoln-douglas', name: 'Lincoln Douglas Debate', duration: 6, icon: Scale },
+    { id: 'public-forum', name: 'Public Forum Debate', duration: 4, icon: Users },
+    { id: 'general-speech', name: 'General Speech', duration: 5, icon: Mic },
+    { id: 'general-debate', name: 'General Debate', duration: 8, icon: Gavel }
   ];
 
-  const sampleTopics = [
-    'Should social media be regulated?',
-    'The impact of artificial intelligence on employment',
-    'Climate change: Individual vs. government responsibility',
-    'The future of remote work',
-    'Should college education be free?',
-    'The role of technology in education'
-  ];
-
-  const [selectedTopic, setSelectedTopic] = useState(sampleTopics[0]);
+  const [selectedTopic, setSelectedTopic] = useState('');
 
   // Auth and Supabase integration
   const { user } = useAuth();
@@ -288,10 +296,7 @@ export const usePracticeData = () => {
   };
 
   const getCurrentTopic = () => {
-    if (showCustomTopicInput && customTopic.trim()) {
-      return customTopic;
-    }
-    return selectedTopic;
+    return customTopic.trim() || 'No topic specified';
   };
 
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
@@ -402,10 +407,27 @@ export const usePracticeData = () => {
       setUploadSuccessUrl(audioUrl);
 
       // 2. Call the transcription API
+      const context = currentMode === 'lincoln-douglas' ? {
+        side: ldSide,
+        value: ldValue,
+        criterion: ldCriterion,
+        caseStructure: ldCaseStructure,
+        roundType: ldRoundType,
+        opponentCase: ldOpponentCase,
+        judgeParadigm: ldJudgeParadigm
+      } : currentMode === 'public-forum' ? {
+        side: pfSide,
+        speechType: pfSpeechType,
+        roundFlow: pfRoundFlow,
+        resolutionVersion: pfResolutionVersion,
+        judgeType: pfJudgeType,
+        partnerRoles: pfPartnerRoles
+      } : undefined;
+
       const response = await fetch('/api/transcribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ audioUrl, userId, topic }),
+        body: JSON.stringify({ audioUrl, userId, topic, type: currentMode, context }),
       });
       const data = await response.json();
       if (data.error) {
@@ -498,7 +520,6 @@ export const usePracticeData = () => {
     audioRef,
     timerRef,
     practiceModes,
-    sampleTopics,
     selectedTopic,
     setSelectedTopic,
     uploadedAudio,
@@ -532,5 +553,33 @@ export const usePracticeData = () => {
     setUploadError,
     geminiAnalysisText,
     setGeminiAnalysisText,
+    // LD-specific fields
+    ldSide,
+    setLdSide,
+    ldValue,
+    setLdValue,
+    ldCriterion,
+    setLdCriterion,
+    ldCaseStructure,
+    setLdCaseStructure,
+    ldRoundType,
+    setLdRoundType,
+    ldOpponentCase,
+    setLdOpponentCase,
+    ldJudgeParadigm,
+    setLdJudgeParadigm,
+    // PF-specific fields
+    pfSide,
+    setPfSide,
+    pfSpeechType,
+    setPfSpeechType,
+    pfRoundFlow,
+    setPfRoundFlow,
+    pfResolutionVersion,
+    setPfResolutionVersion,
+    pfJudgeType,
+    setPfJudgeType,
+    pfPartnerRoles,
+    setPfPartnerRoles,
   };
 }; 

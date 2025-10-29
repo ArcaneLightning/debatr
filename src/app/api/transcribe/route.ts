@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
     // Parse JSON body for audioUrl (Supabase Storage path) and userId
     const body = await req.json();
     console.log('Request body:', body);
-    const { audioUrl, userId, type, topic } = body;
+    const { audioUrl, userId, type, topic, context } = body;
     if (!audioUrl || !userId) {
       console.error('Missing audioUrl or userId');
       return NextResponse.json({ error: 'audioUrl and userId are required' }, { status: 400 });
@@ -79,19 +79,125 @@ export async function POST(req: NextRequest) {
     console.log('Final transcriptResult:', transcriptResult);
 
     // --- Gemini Transcript Analysis ---
-    const GEMINI_API_KEY = "AIzaSyD_lw3qhPILQAwLIK8RAWJMKVzQ23lZU94";
+    const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
     let geminiFeedback = null;
     let geminiAnalysisText = null;
     try {
-      if (transcriptResult.text) {
+      if (transcriptResult.text && GEMINI_API_KEY) {
         const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
         const model = genAI.getGenerativeModel({ model: "gemini-2.5-pro" });
         const speechType = type || 'speech';
+        
+        // Determine specific debate format instructions
+        let formatSpecificSection = '';
         let debateSection = '';
-        if (speechType === 'debate') {
-          debateSection = `\n3. For Debates (if applicable):\nPoints of Clash and Rebuttal:\n- What were the key points of disagreement between the speakers?\n- How effectively did each speaker rebut the other's arguments?\n- Did the speakers find any common ground or points of agreement?\n- Score (1-10): Rebuttal & Interaction\n\nInteraction and Demeanor:\n- Describe the dynamic between the speakers. Was it respectful, contentious, or something else?\n- Who appeared more confident and in control of the debate?\n- Score (1-10): Demeanor`;
+        
+        if (speechType === 'lincoln-douglas') {
+          formatSpecificSection = `\nFormat-Specific Analysis (Lincoln Douglas Debate):\n- Value/Criterion Framework: How effectively did the speaker establish and defend their value premise and criterion?\n- Philosophical Depth: Did the speaker engage with moral or philosophical principles? How well?\n- Case Structure: Evaluate the organization of contentions and their link to the value/criterion.\n- Cross-Examination: If applicable, how effectively did the speaker question or respond to questioning?\n- Score (1-10): LD Framework & Philosophy`;
+          debateSection = `\n3. Debate Analysis:\nPoints of Clash and Rebuttal:\n- What were the key points of disagreement?\n- How effectively were opposing arguments addressed?\n- Score (1-10): Rebuttal & Interaction\n\nDemeanor and Speaking Style:\n- Was the delivery confident and persuasive?\n- How was the professional demeanor maintained?\n- Score (1-10): Demeanor`;
+        } else if (speechType === 'public-forum') {
+          formatSpecificSection = `\nFormat-Specific Analysis (Public Forum Debate):\n- Accessibility: How well did the speaker make complex arguments accessible to a lay audience?\n- Evidence Quality: Evaluate the use of recent, credible sources and statistics.\n- Teamwork: If partnered, how well did the speaker coordinate with their teammate?\n- Crossfire Performance: How effectively did the speaker engage in crossfire exchanges?\n- Score (1-10): PF Format & Evidence`;
+          debateSection = `\n3. Debate Analysis:\nPoints of Clash and Rebuttal:\n- What were the key points of disagreement?\n- How effectively were opposing arguments addressed?\n- Score (1-10): Rebuttal & Interaction\n\nDemeanor and Speaking Style:\n- Was the delivery confident and persuasive?\n- How was the professional demeanor maintained?\n- Score (1-10): Demeanor`;
+        } else if (speechType === 'general-debate') {
+          debateSection = `\n3. Debate Analysis:\nPoints of Clash and Rebuttal:\n- What were the key points of disagreement?\n- How effectively were opposing arguments addressed?\n- Did the speaker find common ground or points of agreement?\n- Score (1-10): Rebuttal & Interaction\n\nDemeanor and Speaking Style:\n- Was the delivery respectful yet assertive?\n- Who appeared more confident and in control?\n- Score (1-10): Demeanor`;
         }
-        const prompt = `In-Depth Analysis of a ${speechType.charAt(0).toUpperCase() + speechType.slice(1)} Transcription\n\nObjective: To conduct a thorough analysis of the following transcription of a ${speechType}. Your analysis should be comprehensive, covering the key arguments, rhetorical strategies, and overall effectiveness of the speaker(s). Be very strict and thorough.\n\nPlease analyze the transcription provided below based on the following criteria:\n\n1. Contextual Background (Please provide the following details):\nSpeaker(s): ${speakerName} - ${speakerDesc}\nTopic of Speech/Debate: ${topicText}\nDate and Occasion: [Insert when and where the speech/debate took place, e.g., "Town Hall Meeting on October 26, 2024," "Annual Tech Conference Keynote"]\nIntended Audience: [Describe the likely audience, e.g., "General public," "Industry experts," "University students"]\nGoal of the Speaker(s): [What was each speaker trying to achieve?]\n\n2. Core Analysis Instructions:\nPlease provide a detailed analysis covering the following points for each speaker:\nArgument and Evidence:\n- What are the main arguments or claims made by the speaker? Please list them clearly.\n- What type of evidence is used to support these arguments? (e.g., statistics, anecdotes, expert testimony, historical examples).\n- Evaluate the quality and relevance of the evidence provided. Is it credible and well-supported?\n- Are there any logical fallacies in their reasoning? (e.g., ad hominem, straw man, false dilemma).\n- Score (1-10): Argument & Evidence\n\nRhetorical and Linguistic Devices:\n- Identify and provide examples of the rhetorical devices used (e.g., metaphors, similes, analogies, repetition, rhetorical questions, parallelism).\n- Analyze the speaker's tone (e.g., passionate, academic, aggressive, conciliatory).\n- How does the speaker's word choice (diction) and sentence structure (syntax) contribute to the overall message and impact?\n- Score (1-10): Rhetoric & Language\n\nEmotional Appeals (Pathos):\n- How does the speaker attempt to connect with the audience on an emotional level?\n- What specific emotions do they try to evoke (e.g., hope, fear, anger, patriotism)?\n- Provide specific examples of language or stories used to create this emotional response.\n- Score (1-10): Emotional Appeal\n\nCredibility and Authority (Ethos):\n- How does the speaker establish their own credibility or authority on the topic?\n- Do they attempt to undermine the credibility of their opponent?\n- Score (1-10): Credibility\n\nStructure and Organization:\n- How is the speech or argument structured? (e.g., problem-solution, cause-and-effect, chronological).\n- Is the structure logical and easy to follow? How does it enhance the speaker's message?\n- Score (1-10): Structure${debateSection}\n\n4. Concluding Summary:\n- Overall Effectiveness: How effective was each speaker in achieving their goals?\n- Persuasiveness: Who was more persuasive and why?\n- Strengths and Weaknesses: Provide a summary of the key strengths and weaknesses of each speaker's performance.\n- Key Takeaways: What are the most important ideas or moments from the speech/debate?\n- Score (1-10): Overall Effectiveness\n\nOutput Format:\nAfter your detailed written analysis, output a JSON object in the following format:\n{\n  \"argument_evidence\": score,\n  \"rhetoric_language\": score,\n  \"emotional_appeal\": score,\n  \"credibility\": score,\n  \"structure\": score,\n  ${speechType === 'debate' ? '\"rebuttal_interaction\": score,\n  \"demeanor\": score,\n  ' : ''}\"overall_effectiveness\": score,\n  \"persuasiveness\": score,\n  \"suggestions\": [\n    \"Actionable suggestion 1\",\n    \"Actionable suggestion 2\",\n    \"Actionable suggestion 3\",\n    \"Actionable suggestion 4\"\n  ]\n}\n\nTranscription:\n${transcriptResult.text}`;
+        // Build prompt based on format
+        const isDebate = ['lincoln-douglas', 'public-forum', 'general-debate'].includes(speechType);
+        const formatName = speechType === 'lincoln-douglas' ? 'Lincoln Douglas Debate' :
+                          speechType === 'public-forum' ? 'Public Forum Debate' :
+                          speechType === 'general-debate' ? 'General Debate' :
+                          'Speech';
+        
+        // Build context-specific information string
+        let contextInfo = '';
+        if (context) {
+          if (speechType === 'lincoln-douglas') {
+            contextInfo = `\n\nAdditional LD Context:
+- Side: ${context.side || 'Not specified'}
+- Value: ${context.value || 'Not specified'}
+- Value Criterion: ${context.criterion || 'Not specified'}
+- Case Structure: ${context.caseStructure || 'Not specified'}
+- Round Type: ${context.roundType || 'Not specified'}
+- Opponent Case: ${context.opponentCase || 'Not specified'}
+- Judge Paradigm: ${context.judgeParadigm || 'Not specified'}`;
+          } else if (speechType === 'public-forum') {
+            contextInfo = `\n\nAdditional PF Context:
+- Side: ${context.side || 'Not specified'}
+- Speech Type: ${context.speechType || 'Not specified'}
+- Round Flow: ${context.roundFlow || 'Not specified'}
+- Resolution Version: ${context.resolutionVersion || 'Not specified'}
+- Judge Type: ${context.judgeType || 'Not specified'}
+- Partner Roles: ${context.partnerRoles || 'Not specified'}`;
+          }
+        }
+        
+        const prompt = `In-Depth Analysis of a ${formatName}
+
+Objective: To conduct a thorough analysis of the following transcription. Your analysis should be comprehensive, covering the key arguments, rhetorical strategies, and overall effectiveness of the speaker(s). Be very strict and thorough.
+
+1. Contextual Background:
+Speaker(s): ${speakerName} - ${speakerDesc}
+Topic: ${topicText}
+Format: ${formatName}${contextInfo}
+
+2. Core Analysis Instructions:
+
+Argument and Evidence:
+- What are the main arguments or claims made by the speaker? List them clearly.
+- What type of evidence is used to support these arguments? (statistics, anecdotes, expert testimony, historical examples)
+- Evaluate the quality and relevance of the evidence provided. Is it credible and well-supported?
+- Are there any logical fallacies in their reasoning? (ad hominem, straw man, false dilemma)
+- Score (1-10): Argument & Evidence
+
+Rhetorical and Linguistic Devices:
+- Identify and provide examples of rhetorical devices used (metaphors, similes, analogies, repetition, rhetorical questions, parallelism)
+- Analyze the speaker's tone (passionate, academic, aggressive, conciliatory)
+- How does the speaker's word choice (diction) and sentence structure (syntax) contribute to the overall message?
+- Score (1-10): Rhetoric & Language
+
+Emotional Appeals (Pathos):
+- How does the speaker attempt to connect with the audience emotionally?
+- What specific emotions do they try to evoke? (hope, fear, anger, patriotism)
+- Provide specific examples of language or stories used to create emotional response
+- Score (1-10): Emotional Appeal
+
+Credibility and Authority (Ethos):
+- How does the speaker establish their credibility or authority on the topic?
+- Do they attempt to undermine the credibility of their opponent?
+- Score (1-10): Credibility
+
+Structure and Organization:
+- How is the speech or argument structured? (problem-solution, cause-and-effect, chronological)
+- Is the structure logical and easy to follow?
+- Score (1-10): Structure${formatSpecificSection}${debateSection}
+
+3. Concluding Summary:
+- Overall Effectiveness: How effective was the speaker in achieving their goals?
+- Persuasiveness: How persuasive was the argument?
+- Strengths and Weaknesses: Summarize key strengths and weaknesses
+- Key Takeaways: Most important ideas or moments
+- Score (1-10): Overall Effectiveness
+
+Output Format:
+After your detailed written analysis, output a JSON object in the following format:
+{
+  "argument_evidence": score,
+  "rhetoric_language": score,
+  "emotional_appeal": score,
+  "credibility": score,
+  "structure": score,
+  ${formatSpecificSection ? '"format_specific": score,\n  ' : ''}${isDebate ? '"rebuttal_interaction": score,\n  "demeanor": score,\n  ' : ''}"overall_effectiveness": score,
+  "persuasiveness": score,
+  "suggestions": [
+    "Actionable suggestion 1",
+    "Actionable suggestion 2",
+    "Actionable suggestion 3",
+    "Actionable suggestion 4"
+  ]
+}
+
+Transcription:
+${transcriptResult.text}`;
         const result = await model.generateContent(prompt);
         const geminiText = result.response.text();
         console.log('Gemini raw response:', geminiText);

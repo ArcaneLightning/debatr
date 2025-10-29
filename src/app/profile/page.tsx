@@ -69,7 +69,7 @@ export default function Profile() {
     );
   }
 
-  const handleNotificationChange = (key) => {
+  const handleNotificationChange = (key: keyof typeof notifications) => {
     setNotifications(prev => ({
       ...prev,
       [key]: !prev[key]
