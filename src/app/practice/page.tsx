@@ -114,6 +114,8 @@ export default function Practice() {
   // Removed Azure analysis state
   const [feedbackTab, setFeedbackTab] = useState<'content' | 'speech'>('content');
   const [showAzureRaw, setShowAzureRaw] = useState(false);
+  // Custom duration in minutes (override per session)
+  const [customMinutes, setCustomMinutes] = useState<number | ''>('');
   // Smooth timer for recording UI
   const [smoothSeconds, setSmoothSeconds] = useState(0);
   const rafRef = useRef<number | null>(null);
@@ -125,8 +127,11 @@ export default function Practice() {
   // Target seconds based on selected mode's configured minutes
   const targetSeconds = useMemo(() => {
     const found = practiceModes.find((m) => m.id === currentMode);
-    return (found?.duration ?? 5) * 60;
-  }, [practiceModes, currentMode]);
+    const minutes = typeof customMinutes === 'number' && customMinutes > 0
+      ? customMinutes
+      : (found?.duration ?? 5);
+    return minutes * 60;
+  }, [practiceModes, currentMode, customMinutes]);
   const effectiveTargetSeconds = useMemo(() => targetSeconds + extendedSeconds, [targetSeconds, extendedSeconds]);
 
   // Circular progress ring constants
@@ -240,6 +245,7 @@ export default function Practice() {
     if (stdHz >= 60) return 10.0;
     return Number((1 + 0.225 * (stdHz - 20)).toFixed(1));
   };
+  const formatOneDecimal = (n: any) => (typeof n === 'number' && Number.isFinite(n) ? Number(n.toFixed(1)) : n);
 
   // Drive a fluid timer while recording using requestAnimationFrame
   useEffect(() => {
@@ -502,6 +508,31 @@ export default function Practice() {
                           <div className="text-xs text-gray-400">{mode.duration} min</div>
                         </div>
                       ))}
+                    </div>
+                    {/* Custom time limit */}
+                    <div className="mt-4 flex items-center gap-3">
+                      <label className="text-sm text-gray-300">Custom time (minutes):</label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={60}
+                        step={1}
+                        value={customMinutes}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          if (v === '') setCustomMinutes('');
+                          else setCustomMinutes(Math.max(1, Math.min(60, Number(v))));
+                        }}
+                        className="w-24 bg-gray-800 border border-gray-700 rounded px-2 py-1 text-white"
+                        placeholder={(practiceModes.find(m=>m.id===currentMode)?.duration ?? 5).toString()}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setCustomMinutes('')}
+                        className="text-xs px-2 py-1 rounded bg-white/5 border border-white/10 hover:bg-white/10"
+                      >
+                        Use default
+                      </button>
                     </div>
                   </div>
 
@@ -970,7 +1001,7 @@ export default function Practice() {
                             </div>
                           );
                         })}
-                      </div>
+                    </div>
                     </div>
 
                     <div className="flex space-x-3">
@@ -1021,29 +1052,28 @@ export default function Practice() {
                             { label: 'Words per minute', value: feedback.speechAnalysis.speech_rate_wpm, suffix: '', badge: feedback.speechAnalysis.speech_rate_wpm >= 140 ? 'Fast' : feedback.speechAnalysis.speech_rate_wpm <= 110 ? 'Slow' : 'Balanced' },
                             { label: 'Filler rate (per 100 words)', value: feedback.speechAnalysis.filler_rate_per_100_words, suffix: '', badge: (feedback.speechAnalysis.filler_rate_per_100_words || 0) > 5 ? 'High' : 'Good' },
                             { label: 'Long pauses (≥ 0.3s)', value: feedback.speechAnalysis.long_pauses_count, suffix: '', badge: (feedback.speechAnalysis.long_pauses_count || 0) > 3 ? 'Many' : 'Few' },
-                            { label: 'Pitch std dev (Hz)', value: feedback.speechAnalysis.pitch_std_Hz, suffix: ' Hz' },
-                            { label: 'Pitch variability score', value: (feedback.speechAnalysis.pitch_variability_score ?? computePitchVariabilityScore(feedback.speechAnalysis.pitch_std_Hz)), suffix: '/10', badge: (() => { const v:any = (feedback.speechAnalysis.pitch_variability_score ?? computePitchVariabilityScore(feedback.speechAnalysis.pitch_std_Hz)); return (v ?? 0) >= 8 ? 'Varied' : (v ?? 0) <= 3 ? 'Flat' : 'Steady'; })() },
-                            { label: 'Slurred speech score', value: feedback.speechAnalysis.slurred_speech_score, suffix: '/10', badge: (feedback.speechAnalysis.slurred_speech_score || 0) > 0 ? 'Noticeable' : 'Clean' },
+                            { label: 'Pitch variability score', value: formatOneDecimal(feedback.speechAnalysis.pitch_variability_score ?? computePitchVariabilityScore(feedback.speechAnalysis.pitch_std_Hz)), suffix: '/10', badge: (() => { const v:any = (feedback.speechAnalysis.pitch_variability_score ?? computePitchVariabilityScore(feedback.speechAnalysis.pitch_std_Hz)); return (v ?? 0) >= 8 ? 'Varied' : (v ?? 0) <= 3 ? 'Flat' : 'Steady'; })() },
+                            { label: 'Slurred speech score', value: formatOneDecimal(feedback.speechAnalysis.slurred_speech_score), suffix: '/10', badge: (feedback.speechAnalysis.slurred_speech_score || 0) > 0 ? 'Noticeable' : 'Clean' },
                           ].map((s, i) => (
                             <div key={i} className="bg-white/5 border border-white/10 rounded-lg p-3 md:p-4 min-h-[104px]">
                               <div className="flex h-full flex-col justify-between">
                                 <div className="text-gray-300 leading-snug break-words pr-1">
                                   {s.label}
-                                </div>
+                            </div>
                                 <div className="flex items-center justify-between mt-3">
                                   {s.badge && (
                                     <span className={`shrink-0 text-[9px] px-1.5 py-0.5 rounded-full border ${s.badge==='High'||s.badge==='Many'?'border-red-400/40 text-red-300 bg-red-500/10': s.badge==='Fast'?'border-yellow-400/40 text-yellow-300 bg-yellow-500/10':'border-emerald-400/40 text-emerald-300 bg-emerald-500/10'}`}>{s.badge}</span>
                                   )}
                                   <span className="ml-auto text-blue-300 font-semibold text-right whitespace-nowrap">{s.value}{s.suffix}</span>
-                                </div>
-                              </div>
                             </div>
-                          ))}
                           </div>
+                            </div>
+                              ))}
+                            </div>
                         {typeof feedback.speechAnalysis.slurred_speech_score === 'number' && feedback.speechAnalysis.slurred_speech_score > 0 && (
                           <div className="mt-2 text-yellow-300 text-xs">Speech sounds a little slurred.</div>
                             )}
-                          </div>
+                              </div>
                     ) : (
                       <div className="text-gray-400">No local analyzer metrics available.</div>
                     )}
