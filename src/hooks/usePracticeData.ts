@@ -35,6 +35,7 @@ interface Feedback {
   audioUrl?: string;
   transcriptionUrl?: string;
   geminiAnalysisText?: string;
+  speechAnalysis?: any;
 }
 
 export const getAzureSpeechFeedback = async (audioUrl: string, userId: string, referenceText?: string) => {
@@ -488,6 +489,7 @@ export const usePracticeData = () => {
           audioUrl: data.audioUrl,
           transcriptionUrl: data.transcriptionUrl,
           geminiAnalysisText: data.geminiAnalysisText || (data.geminiFeedback && typeof data.geminiFeedback.raw === 'string' ? data.geminiFeedback.raw : null),
+          speechAnalysis: data.analysis || null,
         };
       } else {
         feedbackObj = {
@@ -507,6 +509,7 @@ export const usePracticeData = () => {
           audioUrl: data.audioUrl,
           transcriptionUrl: data.transcriptionUrl,
           geminiAnalysisText: data.geminiAnalysisText || (data.geminiFeedback && typeof data.geminiFeedback.raw === 'string' ? data.geminiFeedback.raw : null),
+          speechAnalysis: data.analysis || null,
         };
       }
       setFeedback(feedbackObj);

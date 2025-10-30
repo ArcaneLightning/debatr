@@ -106,9 +106,9 @@ export default function Home() {
             </p>
           </div>
           
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
             {/* AI Speech Analysis - Cyan */}
-            <div className="group relative overflow-hidden rounded-2xl border border-cyan-500/20 bg-gradient-to-br from-cyan-950/30 via-blue-950/20 to-teal-950/30 backdrop-blur-sm p-7 transition-all duration-500 hover:border-cyan-500/40 hover:shadow-[0_0_30px_rgba(6,182,212,0.2)] hover:-translate-y-1">
+            <div className="group relative overflow-hidden rounded-2xl border border-cyan-500/20 bg-gradient-to-br from-cyan-950/30 via-blue-950/20 to-teal-950/30 backdrop-blur-sm p-7 transition-all duration-500 hover:border-cyan-500/40 hover:shadow-[0_0_30px_rgba(6,182,212,0.2)] hover:-translate-y-1 flex flex-col h-full">
               <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
               
               <div className="relative mb-5">
@@ -130,7 +130,7 @@ export default function Home() {
               <p className="text-gray-300 leading-relaxed mb-5 text-sm">
                 Get instant feedback on pronunciation, pacing, filler words, and delivery using Azure Speech AI.
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 mt-auto">
                 <span className="text-xs px-2.5 py-1 bg-cyan-950/50 border border-cyan-500/20 rounded-md text-cyan-300">Pronunciation</span>
                 <span className="text-xs px-2.5 py-1 bg-cyan-950/50 border border-cyan-500/20 rounded-md text-cyan-300">Pacing</span>
                 <span className="text-xs px-2.5 py-1 bg-cyan-950/50 border border-cyan-500/20 rounded-md text-cyan-300">Fluency</span>
@@ -139,7 +139,7 @@ export default function Home() {
             </div>
             
             {/* Debate Practice - Green */}
-            <div className="group relative overflow-hidden rounded-2xl border border-green-500/20 bg-gradient-to-br from-green-950/30 via-emerald-950/20 to-teal-950/30 backdrop-blur-sm p-7 transition-all duration-500 hover:border-green-500/40 hover:shadow-[0_0_30px_rgba(34,197,94,0.2)] hover:-translate-y-1">
+            <div className="group relative overflow-hidden rounded-2xl border border-green-500/20 bg-gradient-to-br from-green-950/30 via-emerald-950/20 to-teal-950/30 backdrop-blur-sm p-7 transition-all duration-500 hover:border-green-500/40 hover:shadow-[0_0_30px_rgba(34,197,94,0.2)] hover:-translate-y-1 flex flex-col h-full">
               <div className="absolute inset-0 bg-gradient-to-br from-green-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
               
               <div className="relative mb-5">
@@ -158,7 +158,7 @@ export default function Home() {
               <p className="text-gray-300 leading-relaxed mb-5 text-sm">
                 Practice against AI opponents or join live debate rooms. Perfect for tournament prep.
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 mt-auto">
                 <span className="text-xs px-2.5 py-1 bg-green-950/50 border border-green-500/20 rounded-md text-green-300">AI Opponents</span>
                 <span className="text-xs px-2.5 py-1 bg-green-950/50 border border-green-500/20 rounded-md text-green-300">Live Rooms</span>
                 <span className="text-xs px-2.5 py-1 bg-green-950/50 border border-green-500/20 rounded-md text-green-300">Scoring</span>
@@ -167,7 +167,7 @@ export default function Home() {
             </div>
             
             {/* Progress Analytics - Orange */}
-            <div className="group relative overflow-hidden rounded-2xl border border-orange-500/20 bg-gradient-to-br from-orange-950/30 via-amber-950/20 to-yellow-950/30 backdrop-blur-sm p-7 transition-all duration-500 hover:border-orange-500/40 hover:shadow-[0_0_30px_rgba(249,115,22,0.2)] hover:-translate-y-1">
+            <div className="group relative overflow-hidden rounded-2xl border border-orange-500/20 bg-gradient-to-br from-orange-950/30 via-amber-950/20 to-yellow-950/30 backdrop-blur-sm p-7 transition-all duration-500 hover:border-orange-500/40 hover:shadow-[0_0_30px_rgba(249,115,22,0.2)] hover:-translate-y-1 flex flex-col h-full">
               <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
               
               <div className="relative mb-5">
@@ -186,7 +186,7 @@ export default function Home() {
               <p className="text-gray-300 leading-relaxed mb-5 text-sm">
                 Track your improvement over time with detailed metrics and performance insights.
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 mt-auto">
                 <span className="text-xs px-2.5 py-1 bg-orange-950/50 border border-orange-500/20 rounded-md text-orange-300">Charts</span>
                 <span className="text-xs px-2.5 py-1 bg-orange-950/50 border border-orange-500/20 rounded-md text-orange-300">History</span>
                 <span className="text-xs px-2.5 py-1 bg-orange-950/50 border border-orange-500/20 rounded-md text-orange-300">Goals</span>
@@ -195,7 +195,7 @@ export default function Home() {
             </div>
             
             {/* Evidence Cards - Blue */}
-            <div className="group relative overflow-hidden rounded-2xl border border-blue-500/20 bg-gradient-to-br from-blue-950/30 via-indigo-950/20 to-purple-950/30 backdrop-blur-sm p-7 transition-all duration-500 hover:border-blue-500/40 hover:shadow-[0_0_30px_rgba(59,130,246,0.2)] hover:-translate-y-1">
+            <div className="group relative overflow-hidden rounded-2xl border border-blue-500/20 bg-gradient-to-br from-blue-950/30 via-indigo-950/20 to-purple-950/30 backdrop-blur-sm p-7 transition-all duration-500 hover:border-blue-500/40 hover:shadow-[0_0_30px_rgba(59,130,246,0.2)] hover:-translate-y-1 flex flex-col h-full">
               <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
               
               <div className="relative mb-5">
@@ -215,7 +215,7 @@ export default function Home() {
               <p className="text-gray-300 leading-relaxed mb-5 text-sm">
                 Build and organize your debate evidence. Create cards, cite sources, and access them instantly during practice.
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 mt-auto">
                 <span className="text-xs px-2.5 py-1 bg-blue-950/50 border border-blue-500/20 rounded-md text-blue-300">Citations</span>
                 <span className="text-xs px-2.5 py-1 bg-blue-950/50 border border-blue-500/20 rounded-md text-blue-300">Organization</span>
                 <span className="text-xs px-2.5 py-1 bg-blue-950/50 border border-blue-500/20 rounded-md text-blue-300">Quick Access</span>
@@ -224,7 +224,7 @@ export default function Home() {
             </div>
             
             {/* Team Features - Purple */}
-            <div className="group relative overflow-hidden rounded-2xl border border-purple-500/20 bg-gradient-to-br from-purple-950/30 via-pink-950/20 to-fuchsia-950/30 backdrop-blur-sm p-7 transition-all duration-500 hover:border-purple-500/40 hover:shadow-[0_0_30px_rgba(168,85,247,0.2)] hover:-translate-y-1">
+            <div className="group relative overflow-hidden rounded-2xl border border-purple-500/20 bg-gradient-to-br from-purple-950/30 via-pink-950/20 to-fuchsia-950/30 backdrop-blur-sm p-7 transition-all duration-500 hover:border-purple-500/40 hover:shadow-[0_0_30px_rgba(168,85,247,0.2)] hover:-translate-y-1 flex flex-col h-full">
               <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
               
               <div className="relative mb-5">
@@ -244,7 +244,7 @@ export default function Home() {
               <p className="text-gray-300 leading-relaxed mb-5 text-sm">
                 Practice with peers, share feedback, and grow together in a collaborative environment.
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 mt-auto">
                 <span className="text-xs px-2.5 py-1 bg-purple-950/50 border border-purple-500/20 rounded-md text-purple-300">Collaboration</span>
                 <span className="text-xs px-2.5 py-1 bg-purple-950/50 border border-purple-500/20 rounded-md text-purple-300">Feedback</span>
                 <span className="text-xs px-2.5 py-1 bg-purple-950/50 border border-purple-500/20 rounded-md text-purple-300">Groups</span>
@@ -253,7 +253,7 @@ export default function Home() {
             </div>
             
             {/* Custom Goals - Pink */}
-            <div className="group relative overflow-hidden rounded-2xl border border-pink-500/20 bg-gradient-to-br from-pink-950/30 via-rose-950/20 to-fuchsia-950/30 backdrop-blur-sm p-7 transition-all duration-500 hover:border-pink-500/40 hover:shadow-[0_0_30px_rgba(236,72,153,0.2)] hover:-translate-y-1">
+            <div className="group relative overflow-hidden rounded-2xl border border-pink-500/20 bg-gradient-to-br from-pink-950/30 via-rose-950/20 to-fuchsia-950/30 backdrop-blur-sm p-7 transition-all duration-500 hover:border-pink-500/40 hover:shadow-[0_0_30px_rgba(236,72,153,0.2)] hover:-translate-y-1 flex flex-col h-full">
               <div className="absolute inset-0 bg-gradient-to-br from-pink-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
               
               <div className="relative mb-5">
@@ -272,7 +272,7 @@ export default function Home() {
               <p className="text-gray-300 leading-relaxed mb-5 text-sm">
                 Set personalized practice targets and track your consistency with smart reminders.
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 mt-auto">
                 <span className="text-xs px-2.5 py-1 bg-pink-950/50 border border-pink-500/20 rounded-md text-pink-300">Weekly Goals</span>
                 <span className="text-xs px-2.5 py-1 bg-pink-950/50 border border-pink-500/20 rounded-md text-pink-300">Reminders</span>
                 <span className="text-xs px-2.5 py-1 bg-pink-950/50 border border-pink-500/20 rounded-md text-pink-300">Streaks</span>
