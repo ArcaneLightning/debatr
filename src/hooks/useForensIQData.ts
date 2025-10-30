@@ -42,7 +42,7 @@ interface FeatureData {
   benefits: string[];
 }
 
-export const useForensIQData = () => {
+export const useDebatrData = () => {
   // Stats state
   const [stats, setStats] = useState<StatsData>({
     practiceSessions: 10000,

@@ -1,12 +1,12 @@
 'use client';
 import { Mic, MessageCircle, Users, BarChart3, Award, TrendingUp, Brain, Zap, Sparkles, Target, FileText, Radio, ChartLine, FileStack, Volume2, Gavel, Activity, Layers, UserCog, Flag } from 'lucide-react';
-import { useForensIQData } from '../hooks/useForensIQData';
+import { useDebatrData } from '../hooks/useForensIQData';
 
 export default function Home() {
   const {
     stats,
     getStatsFormatted
-  } = useForensIQData();
+  } = useDebatrData();
 
   const formattedStats = getStatsFormatted();
 
@@ -509,7 +509,7 @@ export default function Home() {
             Start practicing today
           </h2>
           <p className="text-xl text-gray-400 mb-10">
-            Join thousands of speakers improving their skills with ForensIQ
+            Join thousands of speakers improving their skills with Debatr
           </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <a href="/signup" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-cyan-500 hover:bg-cyan-400 text-black font-semibold rounded-lg transition-colors">

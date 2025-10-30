@@ -21,7 +21,7 @@ export default function Navbar() {
             <FaviconLogo className="w-16 h-16" />
           </div>
         </div>
-        <a href="/" className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-400 to-green-400 bg-clip-text text-transparent hover:opacity-80 transition">ForensIQ</a>
+        <a href="/" className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-400 to-green-400 bg-clip-text text-transparent hover:opacity-80 transition">Debatr</a>
       </div>
       
       {user ? (

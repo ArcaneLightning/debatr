@@ -8,7 +8,7 @@ import { ActivityProvider } from '../contexts/ActivityContext';
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "ForensIQ - AI-Powered Speech & Debate Coach",
+  title: "Debatr - AI-Powered Speech & Debate Coach",
   description: "Master the art of public speaking and debate with AI-powered feedback and coaching.",
 };
 

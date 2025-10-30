@@ -59,7 +59,7 @@ export default function SignIn() {
         {/* Header */}
         <div className="text-center">
           <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-            ForensIQ
+            Debatr
           </h1>
           <h2 className="mt-6 text-3xl font-bold text-white">
             Welcome back

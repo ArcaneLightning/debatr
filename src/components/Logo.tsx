@@ -136,7 +136,7 @@ const Logo = (props: React.SVGProps<SVGSVGElement>) => (
       </circle>
     </g>
     <text x={70} y={45} fontFamily="Arial, sans-serif" fontSize={28} fontWeight="bold" fill="url(#textGradient)">
-      ForensIQ
+      Debatr
     </text>
     <text x={70} y={60} fontFamily="Arial, sans-serif" fontSize={11} fill="#cbd5e1" opacity={0.9}>
       AI-Powered Speech & Debate Coach
