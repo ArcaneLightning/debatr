@@ -70,29 +70,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="px-6 py-16 border-y border-gray-800">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            <div>
-              <div className="text-4xl font-bold text-white mb-2">{formattedStats.practiceSessions}+</div>
-              <div className="text-gray-500 text-sm">Practice Sessions</div>
-            </div>
-            <div>
-              <div className="text-4xl font-bold text-white mb-2">{formattedStats.activeUsers}+</div>
-              <div className="text-gray-500 text-sm">Active Users</div>
-            </div>
-            <div>
-              <div className="text-4xl font-bold text-white mb-2">{formattedStats.topicsAvailable}+</div>
-              <div className="text-gray-500 text-sm">Practice Topics</div>
-            </div>
-            <div>
-              <div className="text-4xl font-bold text-white mb-2">{formattedStats.averageImprovement}</div>
-              <div className="text-gray-500 text-sm">Avg Improvement</div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Stats Section removed per request */}
 
       {/* Features Section */}
       <section id="features" className="px-6 py-20">
