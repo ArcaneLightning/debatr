@@ -35,6 +35,7 @@ interface Feedback {
   audioUrl?: string;
   transcriptionUrl?: string;
   geminiAnalysisText?: string;
+  speechAnalysis?: any;
 }
 
 export const getAzureSpeechFeedback = async (audioUrl: string, userId: string, referenceText?: string) => {
@@ -376,14 +377,31 @@ export const usePracticeData = () => {
 
   // Upload audio to Supabase Storage
   async function uploadAudioToSupabase(audioBlob: Blob, userId: string) {
-    // Always use mp3 extension and content type
-    const fileName = `${userId}-${Date.now()}.mp3`;
+    // Determine correct extension and content type based on blob type
+    let extension = 'webm';
+    let contentType = 'audio/webm';
+    
+    if (audioBlob.type.includes('mp4') || audioBlob.type.includes('m4a')) {
+      extension = 'm4a';
+      contentType = 'audio/mp4';
+    } else if (audioBlob.type.includes('wav')) {
+      extension = 'wav';
+      contentType = 'audio/wav';
+    } else if (audioBlob.type.includes('mp3') || audioBlob.type.includes('mpeg')) {
+      extension = 'mp3';
+      contentType = 'audio/mpeg';
+    } else if (audioBlob.type.includes('webm') || audioBlob.type.includes('opus')) {
+      extension = 'webm';
+      contentType = 'audio/webm;codecs=opus';
+    }
+    
+    const fileName = `${userId}-${Date.now()}.${extension}`;
     const { data, error } = await supabase.storage
       .from('user-audio')
       .upload(fileName, audioBlob, {
         cacheControl: '3600',
         upsert: false,
-        contentType: 'audio/mpeg',
+        contentType: contentType,
       });
     if (error) throw error;
     if (!data || !data.path) throw new Error('Upload did not return a file path');
@@ -471,6 +489,7 @@ export const usePracticeData = () => {
           audioUrl: data.audioUrl,
           transcriptionUrl: data.transcriptionUrl,
           geminiAnalysisText: data.geminiAnalysisText || (data.geminiFeedback && typeof data.geminiFeedback.raw === 'string' ? data.geminiFeedback.raw : null),
+          speechAnalysis: data.analysis || null,
         };
       } else {
         feedbackObj = {
@@ -490,6 +509,7 @@ export const usePracticeData = () => {
           audioUrl: data.audioUrl,
           transcriptionUrl: data.transcriptionUrl,
           geminiAnalysisText: data.geminiAnalysisText || (data.geminiFeedback && typeof data.geminiFeedback.raw === 'string' ? data.geminiFeedback.raw : null),
+          speechAnalysis: data.analysis || null,
         };
       }
       setFeedback(feedbackObj);

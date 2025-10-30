@@ -1,4 +1,4 @@
-# ForensIQ
+# Debatr
 
 Practice and analyze speech and debate. Record or upload audio, get targeted feedback, and track progress over time.
 
@@ -7,7 +7,7 @@ Practice and analyze speech and debate. Record or upload audio, get targeted fee
 ### 🎤 Speech Practice & Analysis
 - **Real-time Recording**: Record speeches directly in the browser with visual feedback
 - **Audio Upload**: Upload existing audio files for analysis (MP3, WAV, etc.)
-- **Azure Speech Analysis**: Advanced pronunciation and prosody feedback using Azure Cognitive Services
+- **Speech Analysis**: Delivery metrics from our custom Flask analyzer that measures words per minute, filler word rate per 100 words, long pause counts, pitch variability (scored 1–10 based on standard deviation), and an adaptive slurred-speech score using MFCC analysis.
 - **Multiple Practice Modes**: 
   - Free Speech (open-ended practice)
   - Topic-based Practice (predefined topics)
@@ -42,9 +42,10 @@ Practice and analyze speech and debate. Record or upload audio, get targeted fee
 - **Audio Storage**: Secure audio file storage with Supabase Storage
 - **Responsive Design**: Mobile-friendly interface with modern UI
 - **Real-time Updates**: Live data updates and notifications
+- **Audio Microservice**: Deliver Metrics
 
 ## What's here
-- Speech practice with pronunciation/prosody feedback (Azure Speech)
+- Speech practice with pronunciation/prosody feedback
 - Debate system with AI opponents and room management
 - Comprehensive dashboard and analytics
 - User profiles and progress tracking

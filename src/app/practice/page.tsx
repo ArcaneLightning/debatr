@@ -22,7 +22,7 @@ import ProtectedRoute from '../../components/ProtectedRoute';
 import { useEffect, useState, useRef, useMemo } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import ReactMarkdown from 'react-markdown';
-import { getAzureSpeechFeedback } from '../../hooks/usePracticeData';
+// Azure dependencies removed; using local Flask analyzer only
 
 export default function Practice() {
   const {
@@ -111,10 +111,11 @@ export default function Practice() {
   const breakdownRef = useRef<HTMLDivElement>(null);
   const [showGeminiModal, setShowGeminiModal] = useState(false);
   const [geminiAnalysisText, setGeminiAnalysisText] = useState<string | null>(null);
-  const [azureFeedback, setAzureFeedback] = useState<any | null>(null);
-  const [isAzureAnalyzing, setIsAzureAnalyzing] = useState(false);
+  // Removed Azure analysis state
   const [feedbackTab, setFeedbackTab] = useState<'content' | 'speech'>('content');
   const [showAzureRaw, setShowAzureRaw] = useState(false);
+  // Custom duration in minutes (override per session)
+  const [customMinutes, setCustomMinutes] = useState<number | ''>('');
   // Smooth timer for recording UI
   const [smoothSeconds, setSmoothSeconds] = useState(0);
   const rafRef = useRef<number | null>(null);
@@ -126,8 +127,11 @@ export default function Practice() {
   // Target seconds based on selected mode's configured minutes
   const targetSeconds = useMemo(() => {
     const found = practiceModes.find((m) => m.id === currentMode);
-    return (found?.duration ?? 5) * 60;
-  }, [practiceModes, currentMode]);
+    const minutes = typeof customMinutes === 'number' && customMinutes > 0
+      ? customMinutes
+      : (found?.duration ?? 5);
+    return minutes * 60;
+  }, [practiceModes, currentMode, customMinutes]);
   const effectiveTargetSeconds = useMemo(() => targetSeconds + extendedSeconds, [targetSeconds, extendedSeconds]);
 
   // Circular progress ring constants
@@ -233,6 +237,15 @@ export default function Practice() {
     const secs = Math.floor(seconds % 60);
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
+
+  // Fallback: compute pitch variability score on the client if missing
+  const computePitchVariabilityScore = (stdHz?: number) => {
+    if (typeof stdHz !== 'number' || !Number.isFinite(stdHz)) return undefined;
+    if (stdHz <= 20) return 1.0;
+    if (stdHz >= 60) return 10.0;
+    return Number((1 + 0.225 * (stdHz - 20)).toFixed(1));
+  };
+  const formatOneDecimal = (n: any) => (typeof n === 'number' && Number.isFinite(n) ? Number(n.toFixed(1)) : n);
 
   // Drive a fluid timer while recording using requestAnimationFrame
   useEffect(() => {
@@ -353,16 +366,7 @@ export default function Practice() {
             transcript: feedbackResult.transcript,
           }
         });
-        // 3. Immediately trigger Azure analysis in the background
-        setIsAzureAnalyzing(true);
-        setAzureFeedback(null);
-        const referenceText = feedbackResult.transcript || '';
-        console.log('Azure Speech Analysis: audioUrl', feedbackResult.audioUrl);
-        console.log('Azure Speech Analysis: referenceText', referenceText);
-        const result = await getAzureSpeechFeedback(feedbackResult.audioUrl, user.id, referenceText);
-        console.log('Azure Speech Analysis: raw result', JSON.stringify(result, null, 2));
-        setAzureFeedback(result);
-        setIsAzureAnalyzing(false);
+        // Azure analysis removed; using local analyzer only
       }
     } catch (err) {
       alert('Upload, analysis, or saving failed: ' + ((err as Error).message || err));
@@ -412,39 +416,14 @@ export default function Practice() {
     URL.revokeObjectURL(url);
   };
 
-  // New: Analyze with Azure after Gemini/AssemblyAI
-  const analyzeWithAzure = async () => {
-    if (!user || !feedback?.audioUrl) return;
-    setIsAzureAnalyzing(true);
-    setAzureFeedback(null);
-    // Optionally, pass transcript as referenceText for read-aloud
-    const referenceText = feedback.transcript || '';
-    const result = await getAzureSpeechFeedback(feedback.audioUrl, user.id, referenceText);
-    setAzureFeedback(result);
-    setIsAzureAnalyzing(false);
-  };
-
-  useEffect(() => {
-    if (azureFeedback && azureFeedback.pronunciationFeedback) {
-      console.log('Raw Azure Pronunciation Feedback:', azureFeedback.pronunciationFeedback);
-    }
-  }, [azureFeedback]);
+  // Azure analysis removed
 
   // Helper to split text into sentences (fallback if no util)
   function splitSentences(text: string) {
     return text.match(/[^.!?]+[.!?]+/g) || [text];
   }
 
-  // Compute Azure overall and category scores out of 10
-  const azurePron = azureFeedback?.pronunciationFeedback?.PronunciationAssessment;
-  const azureScores = azurePron ? {
-    Accuracy: azurePron.AccuracyScore != null ? Math.round(azurePron.AccuracyScore / 10) : null,
-    Fluency: azurePron.FluencyScore != null ? Math.round(azurePron.FluencyScore / 10) : null,
-    Completeness: azurePron.CompletenessScore != null ? Math.round(azurePron.CompletenessScore / 10) : null,
-    Prosody: azurePron.ProsodyScore != null ? Math.round(azurePron.ProsodyScore / 10) : null,
-  } : {};
-  const azureScoreValues = Object.values(azureScores).filter(v => typeof v === 'number');
-  const azureAvgScore = azureScoreValues.length ? Math.round(azureScoreValues.reduce((a, b) => a + b, 0) / azureScoreValues.length) : null;
+  // Azure scoring removed
 
   return (
     <ProtectedRoute>
@@ -530,6 +509,31 @@ export default function Practice() {
                         </div>
                       ))}
                     </div>
+                    {/* Custom time limit */}
+                    <div className="mt-4 flex items-center gap-3">
+                      <label className="text-sm text-gray-300">Custom time (minutes):</label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={60}
+                        step={1}
+                        value={customMinutes}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          if (v === '') setCustomMinutes('');
+                          else setCustomMinutes(Math.max(1, Math.min(60, Number(v))));
+                        }}
+                        className="w-24 bg-gray-800 border border-gray-700 rounded px-2 py-1 text-white"
+                        placeholder={(practiceModes.find(m=>m.id===currentMode)?.duration ?? 5).toString()}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setCustomMinutes('')}
+                        className="text-xs px-2 py-1 rounded bg-white/5 border border-white/10 hover:bg-white/10"
+                      >
+                        Use default
+                      </button>
+                    </div>
                   </div>
 
                   {/* Topic Selection */}
@@ -565,7 +569,7 @@ export default function Practice() {
                             <option value="affirmative">Affirmative</option>
                             <option value="negative">Negative</option>
                           </select>
-                        </div>
+                    </div>
                         <div>
                           <label className="block text-sm font-medium mb-2">Value</label>
                           <input
@@ -646,8 +650,8 @@ export default function Practice() {
                         </div>
                         <div>
                           <label className="block text-sm font-medium mb-2">Speech Type</label>
-                          <input
-                            type="text"
+                        <input
+                          type="text"
                             value={pfSpeechType}
                             onChange={(e) => setPfSpeechType(e.target.value)}
                             placeholder="e.g., Constructive, Rebuttal, Summary, Final Focus"
@@ -662,7 +666,7 @@ export default function Practice() {
                             placeholder="Describe opponent claims to respond to"
                             className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 min-h-[80px]"
                           />
-                        </div>
+                      </div>
                         <div>
                           <label className="block text-sm font-medium mb-2">Resolution Version</label>
                           <input
@@ -675,7 +679,7 @@ export default function Practice() {
                         </div>
                         <div>
                           <label className="block text-sm font-medium mb-2">Judge Type</label>
-                          <select
+                      <select
                             value={pfJudgeType}
                             onChange={(e) => setPfJudgeType(e.target.value)}
                             className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white"
@@ -683,8 +687,8 @@ export default function Practice() {
                             <option value="">Select judge type</option>
                             <option value="lay">Lay</option>
                             <option value="flow">Flow</option>
-                          </select>
-                        </div>
+                      </select>
+                  </div>
                         <div>
                           <label className="block text-sm font-medium mb-2">Speaking Partner Roles (optional)</label>
                           <textarea
@@ -916,70 +920,93 @@ export default function Practice() {
                 )}
                 {feedback && feedbackTab === 'content' && (
                   <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700 mb-6">
-                    <div className="text-center mb-4">
-                      <div className="text-3xl font-bold text-blue-400 mb-2">
-                        {feedback.overallScore}/10
-                      </div>
-                      <div className="flex justify-center space-x-1">
-                        {[...Array(5)].map((_, i) => (
-                          <Star
-                            key={i}
-                            className={`w-5 h-5 ${i < Math.floor(feedback.overallScore / 2) ? 'text-yellow-400 fill-current' : 'text-gray-600'}`}
+                    {/* Radial overall score */}
+                    <div className="flex items-center justify-center mb-6">
+                      <div className="relative w-36 h-36">
+                        <svg className="w-36 h-36 rotate-[-90deg]" viewBox="0 0 120 120">
+                          <circle cx="60" cy="60" r="52" stroke="#2f3542" strokeWidth="12" fill="none" />
+                          <defs>
+                            <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                              <stop offset="0%" stopColor="#60A5FA" />
+                              <stop offset="100%" stopColor="#A78BFA" />
+                            </linearGradient>
+                          </defs>
+                          <circle
+                            cx="60"
+                            cy="60"
+                            r="52"
+                            stroke="url(#scoreGrad)"
+                            strokeWidth="12"
+                            strokeLinecap="round"
+                            fill="none"
+                            strokeDasharray={`${2 * Math.PI * 52}`}
+                            strokeDashoffset={`${(1 - Math.min(feedback.overallScore / 10, 1)) * (2 * Math.PI * 52)}`}
                           />
-                        ))}
+                        </svg>
+                        <div className="absolute inset-0 flex flex-col items-center justify-center">
+                          <div className="text-3xl font-bold text-blue-300">{feedback.overallScore}</div>
+                          <div className="text-xs text-gray-400">out of 10</div>
                       </div>
                     </div>
-                    <div className="bg-gray-900/70 rounded-lg p-4 mb-4 border border-gray-700">
-                      <div className="flex items-center justify-between mb-2">
+                    </div>
+
+                    {/* Breakdown */}
+                    <div className="bg-gray-900/70 rounded-lg p-5 mb-4 border border-white/10 shadow-inner">
+                      <div className="flex items-center justify-between mb-3">
                         <span className="font-semibold text-gray-200">Performance Breakdown</span>
                         <button
-                          className="text-xs text-blue-400 underline ml-2 cursor-pointer hover:underline"
+                          className="text-xs px-3 py-1 rounded-full bg-white/5 border border-white/10 text-blue-300 hover:bg-white/10"
                           onClick={() => {
                             setModalRecord({ feedback, mode: currentMode });
                             setShowBreakdownModal(true);
                           }}
                           type="button"
                         >
-                          View Full Breakdown
+                          View Details
                         </button>
                       </div>
-                      <div className="space-y-3">
+                      <div className="grid grid-cols-1 gap-3">
                         {feedback?.categories && Object.entries(feedback.categories)
                           .filter(([category, score]) => typeof score === 'number' &&
                             (currentMode === 'debate' || (category !== 'rebuttal_interaction' && category !== 'demeanor')))
                           .map(([category, score]) => (
-                            <div key={category}>
+                            <div key={category} className="">
                               <div className="flex justify-between text-sm mb-1">
-                                <span className="capitalize">{category.replace(/_/g, ' ')}</span>
-                                <span className="text-blue-400">{score}/10</span>
+                                <span className="capitalize text-gray-300">{category.replace(/_/g, ' ')}</span>
+                                <span className="text-blue-300 font-medium">{score}/10</span>
                               </div>
-                              <div className="w-full bg-gray-700 rounded-full h-2">
-                                <div
-                                  className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full"
-                                  style={{ width: `${(score as number / 10) * 100}%` }}
-                                ></div>
+                              <div className="relative h-2.5 w-full rounded-full overflow-hidden bg-gray-700">
+                                <div className="absolute inset-0 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500" style={{ width: `${(score as number / 10) * 100}%` }} />
                               </div>
                             </div>
                           ))}
                       </div>
                     </div>
-                    <div className="bg-gray-900/70 rounded-lg p-4 border border-gray-700 mb-4">
-                      <span className="font-semibold text-gray-200 block mb-2">Suggestions for Improvement</span>
-                      <ul className="space-y-2">
+
+                    {/* Suggestions */}
+                    <div className="bg-gray-900/70 rounded-lg p-5 border border-white/10 mb-4">
+                      <span className="font-semibold text-gray-200 block mb-3">Suggestions</span>
+                      <div className="space-y-3">
                         {feedback?.suggestions && feedback.suggestions.map((suggestion, index) => {
                           const text = typeof suggestion === 'object' && suggestion !== null ? suggestion.suggestion : String(suggestion);
                           return (
-                            <li key={index} className="flex items-start space-x-2">
-                              <div className="w-2 h-2 bg-blue-400 rounded-full mt-2 flex-shrink-0"></div>
-                              <span className="text-sm text-gray-300">{text}</span>
-                            </li>
+                            <div key={index} className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3">
+                              <div className="absolute -left-10 top-0 h-full w-24 bg-gradient-to-r from-blue-500/10 to-transparent transform -skew-x-12" />
+                              <div className="flex items-start gap-3">
+                                <div className="mt-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-bold flex-shrink-0">
+                                  {index + 1}
+                                </div>
+                                <p className="text-sm text-gray-200 leading-relaxed">{text}</p>
+                              </div>
+                            </div>
                           );
                         })}
-                      </ul>
                     </div>
+                    </div>
+
                     <div className="flex space-x-3">
                       <button
-                        className="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-lg transition-colors"
+                        className="flex-1 bg-gradient-to-r from-blue-500 to-indigo-500 hover:brightness-110 text-white py-2 px-4 rounded-lg transition-colors shadow"
                         onClick={() => {
                           setFeedback(null);
                           setRecordedAudio(null);
@@ -1015,132 +1042,43 @@ export default function Practice() {
                   </div>
                 )}
                 {feedback && feedbackTab === 'speech' && (
-                  <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700 mb-6">
-                    {isAzureAnalyzing ? (
-                      <div className="text-blue-500">Analyzing speech delivery...</div>
-                    ) : azureFeedback ? (
-                      azureFeedback.error ? (
-                        <div className="text-red-500">{azureFeedback.error}</div>
-                      ) : (
-                        <>
-                          <div className="text-center mb-4">
-                            <div className="text-3xl font-bold text-blue-400 mb-2">
-                              {azureAvgScore !== null ? azureAvgScore : 'N/A'}/10
+                  <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700 mb-6 space-y-6">
+                    {/* Local analyzer metrics */}
+                    {feedback?.speechAnalysis ? (
+                      <div className="bg-gray-900/70 rounded-lg p-5 border border-white/10">
+                        <div className="font-semibold text-gray-200 mb-4">Delivery Metrics</div>
+                        <div className="grid grid-cols-1 gap-3 sm:gap-4 text-sm">
+                          {[
+                            { label: 'Words per minute', value: feedback.speechAnalysis.speech_rate_wpm, suffix: '', badge: feedback.speechAnalysis.speech_rate_wpm >= 140 ? 'Fast' : feedback.speechAnalysis.speech_rate_wpm <= 110 ? 'Slow' : 'Balanced' },
+                            { label: 'Filler rate (per 100 words)', value: feedback.speechAnalysis.filler_rate_per_100_words, suffix: '', badge: (feedback.speechAnalysis.filler_rate_per_100_words || 0) > 5 ? 'High' : 'Good' },
+                            { label: 'Long pauses (≥ 0.3s)', value: feedback.speechAnalysis.long_pauses_count, suffix: '', badge: (feedback.speechAnalysis.long_pauses_count || 0) > 3 ? 'Many' : 'Few' },
+                            { label: 'Pitch variability score', value: formatOneDecimal(feedback.speechAnalysis.pitch_variability_score ?? computePitchVariabilityScore(feedback.speechAnalysis.pitch_std_Hz)), suffix: '/10', badge: (() => { const v:any = (feedback.speechAnalysis.pitch_variability_score ?? computePitchVariabilityScore(feedback.speechAnalysis.pitch_std_Hz)); return (v ?? 0) >= 8 ? 'Varied' : (v ?? 0) <= 3 ? 'Flat' : 'Steady'; })() },
+                            { label: 'Slurred speech score', value: formatOneDecimal(feedback.speechAnalysis.slurred_speech_score), suffix: '/10', badge: (feedback.speechAnalysis.slurred_speech_score || 0) > 0 ? 'Noticeable' : 'Clean' },
+                          ].map((s, i) => (
+                            <div key={i} className="bg-white/5 border border-white/10 rounded-lg p-3 md:p-4 min-h-[104px]">
+                              <div className="flex h-full flex-col justify-between">
+                                <div className="text-gray-300 leading-snug break-words pr-1">
+                                  {s.label}
                             </div>
-                            <div className="flex justify-center space-x-1">
-                              {[...Array(5)].map((_, i) => (
-                                <Star
-                                  key={i}
-                                  className={`w-5 h-5 ${azureAvgScore !== null && i < Math.floor(azureAvgScore / 2) ? 'text-yellow-400 fill-current' : 'text-gray-600'}`}
-                                />
-                              ))}
-                            </div>
-                          </div>
-                          <div className="bg-gray-900/70 rounded-lg p-4 mb-4 border border-gray-700">
-                            <div className="flex items-center justify-between mb-2">
-                              <span className="font-semibold text-gray-200">Performance Breakdown</span>
-                            </div>
-                            <div className="space-y-3">
-                              {Object.entries(azureScores).map(([category, score]) => (
-                                score !== null && (
-                                  <div key={category}>
-                                    <div className="flex justify-between text-sm mb-1">
-                                      <span className="capitalize">{category}</span>
-                                      <span className="text-blue-400">{score}/10</span>
-                                    </div>
-                                    <div className="w-full bg-gray-700 rounded-full h-2">
-                                      <div
-                                        className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full"
-                                        style={{ width: `${score * 10}%` }}
-                                      ></div>
-                                    </div>
-                                  </div>
-                                )
-                              ))}
+                                <div className="flex items-center justify-between mt-3">
+                                  {s.badge && (
+                                    <span className={`shrink-0 text-[9px] px-1.5 py-0.5 rounded-full border ${s.badge==='High'||s.badge==='Many'?'border-red-400/40 text-red-300 bg-red-500/10': s.badge==='Fast'?'border-yellow-400/40 text-yellow-300 bg-yellow-500/10':'border-emerald-400/40 text-emerald-300 bg-emerald-500/10'}`}>{s.badge}</span>
+                                  )}
+                                  <span className="ml-auto text-blue-300 font-semibold text-right whitespace-nowrap">{s.value}{s.suffix}</span>
                             </div>
                           </div>
-                          {/* Targeted Suggestions */}
-                          {(azureFeedback?.pronunciationFeedback?.SpeechSuggestions?.length || 0) > 0 && (
-                            <div className="bg-gray-900/70 rounded-lg p-4 mb-4 border border-gray-700">
-                              <span className="font-semibold text-gray-200 block mb-2">Targeted Suggestions</span>
-                              <ul className="space-y-2 list-disc list-inside">
-                                {azureFeedback.pronunciationFeedback.SpeechSuggestions.map((s: string, idx: number) => (
-                                  <li key={idx} className="text-sm text-gray-300">{s}</li>
-                                ))}
-                              </ul>
                             </div>
-                          )}
-                          {/* Focus Words */}
-                          {(azureFeedback?.pronunciationFeedback?.LowAccuracyWords?.length || 0) > 0 && (
-                            <div className="bg-gray-900/70 rounded-lg p-4 mb-4 border border-gray-700">
-                              <span className="font-semibold text-gray-200 block mb-2">Focus Words</span>
-                              <div className="flex flex-wrap gap-2">
-                                {azureFeedback.pronunciationFeedback.LowAccuracyWords.map((w: string, idx: number) => (
-                                  <span key={idx} className="px-2 py-1 text-xs rounded-full bg-white/5 border border-white/10 text-gray-300">{w}</span>
-                                ))}
-                              </div>
+                              ))}
                             </div>
-                          )}
-                          {/* Sentence-level feedback (optional, if you want to split and show) */}
-                          {/* <div className="bg-gray-900/70 rounded-lg p-4 border border-gray-700 mb-4">
-                            <span className="font-semibold text-gray-200 block mb-2">Sentence-level Feedback</span>
-                            <ul className="space-y-2">
-                              {splitSentences(referenceText).map((sentence, idx) => (
-                                <li key={idx} className="text-sm text-gray-300">{sentence}</li>
-                              ))}
-                            </ul>
-                          </div> */}
-                          <div className="bg-gray-900/70 rounded-lg p-4 border border-gray-700 mb-4">
-                            <span className="font-semibold text-gray-200 block mb-2">Word-level Feedback</span>
-                            <ul className="space-y-2">
-                              {azureFeedback.pronunciationFeedback?.NBest && azureFeedback.pronunciationFeedback.NBest[0]?.Words && azureFeedback.pronunciationFeedback.NBest[0].Words.map((word: any, idx: number) => (
-                                <li key={idx} className="flex items-start space-x-2">
-                                  <div className="w-2 h-2 bg-blue-400 rounded-full mt-2 flex-shrink-0"></div>
-                                  <span className="text-sm text-gray-300">{word.Word}: Accuracy {word.PronunciationAssessment?.AccuracyScore !== undefined ? Math.round(word.PronunciationAssessment.AccuracyScore / 10) : 'N/A'}/10</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                          <div className="flex space-x-3">
-                            <button
-                              className="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-lg transition-colors"
-                              onClick={() => {
-                                setFeedback(null);
-                                setRecordedAudio(null);
-                                setUploadedAudio(null);
-                                setUploadSuccessUrl(null);
-                                setPracticeTime(0);
-                              }}
-                            >
-                              Practice Again
-                            </button>
-                            {feedback && (
-                              <div className="relative">
-                                <button
-                                  className="bg-gray-700 hover:bg-gray-600 text-white p-2 rounded-lg transition-colors flex items-center justify-center"
-                                  disabled={downloading}
-                                  onClick={e => {
-                                    e.preventDefault();
-                                    const menu = document.getElementById('download-menu-azure');
-                                    if (menu) menu.classList.toggle('hidden');
-                                  }}
-                                  aria-label="Download options"
-                                >
-                                  <Download className="w-5 h-5" />
-                                </button>
-                                <div id="download-menu-azure" className="hidden absolute right-0 z-10 bg-white text-black rounded shadow-lg mt-2 min-w-[160px]">
-                                  <button className="block w-full text-left px-4 py-2 hover:bg-gray-200" onClick={() => { handleDownload('audio'); document.getElementById('download-menu-azure')?.classList.add('hidden'); }}>Download Audio</button>
-                                  <button className="block w-full text-left px-4 py-2 hover:bg-gray-200" onClick={() => { handleDownload('transcript'); document.getElementById('download-menu-azure')?.classList.add('hidden'); }}>Download Transcript</button>
-                                  <button className="block w-full text-left px-4 py-2 hover:bg-gray-200" onClick={() => { handleDownload('both'); document.getElementById('download-menu-azure')?.classList.add('hidden'); }}>Download Both (zip)</button>
-                                </div>
-                              </div>
+                        {typeof feedback.speechAnalysis.slurred_speech_score === 'number' && feedback.speechAnalysis.slurred_speech_score > 0 && (
+                          <div className="mt-2 text-yellow-300 text-xs">Speech sounds a little slurred.</div>
                             )}
-                          </div>
-                        </>
-                      )
+                              </div>
                     ) : (
-                      <div className="text-gray-500">No speech analysis available yet.</div>
+                      <div className="text-gray-400">No local analyzer metrics available.</div>
                     )}
+
+                    {/* Azure section removed */}
                   </div>
                 )}
               </div>

@@ -250,6 +250,31 @@ ${transcriptResult.text}`;
     }
     const { data } = supabase.storage.from(bucket).getPublicUrl(transcriptionFileName);
 
+    // --- Call local Flask analyzer instead of Azure analysis ---
+    let analysis: any = null;
+    try {
+      const analyzerBase = process.env.ANALYZER_API_URL || 'http://127.0.0.1:5000';
+      const analyzeRes = await fetch(`${analyzerBase}/analyze`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          audio_url: audioUrl,
+          transcript_url: data.publicUrl,
+          speaker: userId,
+        }),
+      });
+      if (analyzeRes.ok) {
+        analysis = await analyzeRes.json();
+      } else {
+        const errTxt = await analyzeRes.text();
+        console.error('Analyzer error:', errTxt);
+        analysis = { error: 'Analyzer failed', detail: errTxt };
+      }
+    } catch (e: any) {
+      console.error('Analyzer call failed:', e);
+      analysis = { error: 'Analyzer call failed', detail: String(e?.message || e) };
+    }
+
     // --- Update dashboard, analytics, and profile stats ---
     try {
       // Fetch current dashboard row
@@ -402,6 +427,7 @@ ${transcriptResult.text}`;
       audioUrl,
       geminiFeedback,
       geminiAnalysisText,
+      analysis,
     });
   } catch (error) {
     console.error('Caught error in /api/transcribe:', error);
